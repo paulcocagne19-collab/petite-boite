@@ -1,0 +1,1 @@
+{"name": "Notre petite boîte", "short_name": "Petite boîte", "display": "standalone", "start_url": "./", "background_color": "#f3ede2", "theme_color": "#f3ede2", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}]}
