@@ -165,6 +165,75 @@ body:has(#app.paint) #undo{bottom:auto;top:calc(env(safe-area-inset-top) + 62px)
 .pbox .o1{background:var(--accent);color:#fff}.pbox .o2{background:var(--ink);color:var(--bg)}.pbox button.edge.o1{background:var(--accent)}.pbox button.edge.o2{background:var(--ink)}
 .tile.game{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:92px}.tile.game b{font-size:28px}.tile.game small{color:var(--accent);min-height:16px}
 button.choice{min-height:56px;font-size:18px}
+/* ---------- Refonte : verre doux, crème et pêche ---------- */
+:root{--bg1:#fdf4ea;--bg2:#fbe0d2;--bg3:#f4d3d0;--glass:#ffffff8c;--edge:#ffffffd9;--shade:#8a46362e}
+[data-theme=peche]{--bg:#fdf1e7;--card:#fffaf5;--ink:#4a2f33;--muted:#80595f;--accent:#b0506a;--accent2:#e98f72;--soft:#fae0d5;--on:#fff;--line:#8a46361a}
+[data-theme=cocon]{--bg1:#f6f1e7;--bg2:#e6ece2;--bg3:#dfe7dc}
+[data-theme=latte]{--bg1:#f6eee3;--bg2:#ecdcc9;--bg3:#e4d0bb}
+[data-theme=rose]{--bg1:#fdf2f0;--bg2:#f8dcdf;--bg3:#f2cdd3}
+[data-theme=lavande]{--bg1:#f5f2fa;--bg2:#e7e0f3;--bg3:#ddd5ec}
+[data-theme=epure]{--bg1:#f7f7fa;--bg2:#ededf2;--bg3:#e6e6ec}
+[data-theme=nuit]{--bg:#2a1729;--bg1:#2a1729;--bg2:#3a1d36;--bg3:#4b2540;--card:#472a45;--ink:#fbeee6;--muted:#cfb2bc;--accent:#f09a88;--accent2:#f6bd8e;--soft:#5a3653;--on:#3a1d2e;--glass:#ffffff14;--edge:#ffffff2b;--shade:#0000005c;--line:#ffffff1c}
+:root,[data-theme]{--r:28px}
+[data-shape=round]{--r:22px}[data-shape=soft]{--r:14px}
+html{background:linear-gradient(165deg,var(--bg1),var(--bg2) 58%,var(--bg3));min-height:100%}
+body{background:transparent}
+body::before,body::after{content:'';position:fixed;z-index:-1;border-radius:50%;pointer-events:none}
+body::before{width:320px;height:320px;right:-130px;top:-90px;background:radial-gradient(circle,#ffc9a470,#ffc9a400 70%)}
+body::after{width:360px;height:360px;left:-170px;bottom:-60px;background:radial-gradient(circle,#ef9fae55,#ef9fae00 70%)}
+.card,#tabs,button.round,#fx .banner{background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--edge),0 18px 40px -24px var(--shade)}
+.card .card{-webkit-backdrop-filter:none;backdrop-filter:none}
+button,label.btn{transition:transform .35s cubic-bezier(.3,2,.4,1),background .2s}
+button:active,label.btn:active{transform:scale(.9)}
+button.primary,#tabs button.plus{background:linear-gradient(150deg,var(--accent2),var(--accent));color:var(--on);box-shadow:inset 0 1px 0 #ffffff66,0 14px 26px -16px var(--accent)}
+/* texte blanc lisible sur le dégradé */
+[data-theme=peche] button.primary{background:linear-gradient(150deg,#cf6f66,var(--accent))}
+#tabs button.sel{background:var(--glass)}
+#sheet{background:#3a1d2e40}
+#sheet>div,#lock{background:linear-gradient(var(--bg1),var(--bg2))}
+#sheet>div{border-radius:34px 34px 0 0;box-shadow:0 -20px 50px -20px var(--shade)}
+#sheet>div::before{content:'';display:block;width:40px;height:5px;border-radius:3px;background:var(--muted);opacity:.35;margin:-8px auto 14px}
+input[type=text],input[type=search],input[type=date],input[type=password],textarea,select{background:var(--card)}
+.enter>*{animation-duration:.55s;animation-timing-function:cubic-bezier(.2,1.25,.35,1)}
+.solid svg.i{fill:currentColor}
+.lives{display:inline-flex;gap:4px;color:var(--accent)}
+/* la boîte */
+.box{width:170px;height:170px;margin:4px auto;animation:breathe 3.8s ease-in-out infinite}
+.box svg{width:100%;height:100%;overflow:visible}
+.box g,.box rect.knot{transform-box:view-box}
+@keyframes breathe{50%{transform:translateY(-4px) scale(1.03)}}
+#arrive{position:fixed;inset:0;z-index:45;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:linear-gradient(165deg,var(--bg1),var(--bg2) 60%,var(--bg3));border:0;width:100%;border-radius:0;transition:opacity .4s}
+#arrive .box{width:min(70vw,290px);height:min(70vw,290px);animation:none}
+#arrive b{font-size:20px}
+#flight{position:fixed;inset:0;z-index:35;pointer-events:none}
+#flight>.box{position:absolute;left:50%;top:38%;margin:-110px 0 0 -110px;width:220px;height:220px;animation:none}
+#flight .letter{position:absolute;left:50%;top:38%;width:130px;margin:-45px 0 0 -65px}
+.unfold{transform-origin:50% 100%;animation:unfold 1s cubic-bezier(.2,1.3,.35,1) backwards}
+@keyframes unfold{from{opacity:0;transform:translateY(60px) scale(.5,.1)}55%{opacity:1;transform:translateY(-4px) scale(.9,.6)}}
+/* photo Polaroid */
+.polaroid{background:#fffaf3;padding:10px 10px 30px;border-radius:14px;box-shadow:0 18px 34px -20px var(--shade);cursor:pointer}
+.polaroid img{border-radius:8px}
+.polaroid.develop img{animation:develop 2.4s ease-out backwards}
+@keyframes develop{from{opacity:.15;filter:brightness(2.2) saturate(0) blur(6px)}55%{opacity:.85;filter:brightness(1.3) saturate(.5) blur(1px)}}
+.evaporate{animation:evaporate .9s ease-in forwards}
+@keyframes evaporate{to{opacity:0;filter:blur(14px);transform:translateY(-40px) scale(1.06)}}
+/* calendrier */
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:12px 0}
+.cal button{aspect-ratio:1;min-height:40px;min-width:0;padding:0;border-radius:14px;font-size:14px;background:var(--glass);border:1px solid var(--edge);position:relative}
+.cal button.filled{background:var(--soft)}
+.cal button.locked{opacity:.55}
+.cal button.sel{outline:2.5px solid var(--accent);outline-offset:1px}
+.cal button.filled::after{content:'';position:absolute;bottom:5px;width:5px;height:5px;border-radius:3px;background:var(--accent)}
+[data-anim=off] .box{animation:none}
+/* dessin : aucun flou au-dessus de la toile, pour rester fluide */
+#app.paint button,#app.paint .card{-webkit-backdrop-filter:none;backdrop-filter:none}
+#app.paint button.round{background:var(--card)}
+/* fond uni pendant le dessin : le dégradé coûte cher à redessiner */
+html.painting,html.painting body{background:var(--bg)}
+html.painting body::before,html.painting body::after{display:none}
+#flight::before{content:'';position:absolute;inset:0;background:var(--bg);opacity:.86;animation:veil 3s both}
+#flight>*{z-index:1}
+@keyframes veil{from{opacity:0}12%{opacity:.86}75%{opacity:.86}to{opacity:0}}
 </style></head><body><main id="app"></main><nav id="tabs"></nav><div id="fx"></div><div id="toast"></div><div id="sheet"></div><div id="lock"></div><script>// Version web (écran d'accueil iPhone) : les réglages et la clé restent dans ce téléphone.
 (() => {
   const K = 'petiteboite';
@@ -181,7 +250,7 @@ button.choice{min-height:56px;font-size:18px}
     },
   };
 })();
-</script><script>window.PB_CFG=/*CFG*/null;</script><script>const ICONS={"heart": "<path d=\"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5\" />", "gift": "<path d=\"M12 7v14\" /> <path d=\"M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8\" /> <path d=\"M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5\" /> <rect x=\"3\" y=\"7\" width=\"18\" height=\"4\" rx=\"1\" />", "camera": "<path d=\"M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z\" /> <circle cx=\"12\" cy=\"13\" r=\"3\" />", "pencil": "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" /> <path d=\"m15 5 4 4\" />", "message-circle": "<path d=\"M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719\" />", "calendar-heart": "<path d=\"M12.127 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5.125\" /> <path d=\"M14.62 17.8A2.25 2.25 0 1 1 18 14.836a2.25 2.25 0 1 1 3.38 2.966l-2.626 2.856a.998.998 0 0 1-1.507 0z\" /> <path d=\"M16 2v3\" /> <path d=\"M3 9h18\" /> <path d=\"M8 2v3\" />", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 6v6l4 2\" />", "settings": "<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" />", "chevron-left": "<path d=\"m15 18-6-6 6-6\" />", "chevron-right": "<path d=\"m9 18 6-6-6-6\" />", "send": "<path d=\"M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z\" /> <path d=\"M20.7 3.3 9.34 14.66\" />", "image": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\" /> <circle cx=\"9\" cy=\"9\" r=\"2\" /> <path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\" />", "sticker": "<path d=\"M21 9a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z\" /> <path d=\"M15 3v5a1 1 0 0 0 1 1h5\" /> <path d=\"M8 13h.01\" /> <path d=\"M16 13h.01\" /> <path d=\"M10 16s.8 1 2 1c1.3 0 2-1 2-1\" />", "type": "<path d=\"M12 4v16\" /> <path d=\"M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2\" /> <path d=\"M9 20h6\" />", "undo-2": "<path d=\"M9 14 4 9l5-5\" /> <path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11\" />", "redo-2": "<path d=\"m15 14 5-5-5-5\" /> <path d=\"M20 9H9.5A5.5 5.5 0 0 0 4 14.5 5.5 5.5 0 0 0 9.5 20H13\" />", "trash-2": "<path d=\"M10 11v6\" /> <path d=\"M14 11v6\" /> <path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\" /> <path d=\"M3 6h18\" /> <path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\" />", "sparkles": "<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\" /> <path d=\"M20 2v4\" /> <path d=\"M22 4h-4\" /> <circle cx=\"4\" cy=\"20\" r=\"2\" />", "plus": "<path d=\"M5 12h14\" /> <path d=\"M12 5v14\" />", "minus": "<path d=\"M5 12h14\" />", "rotate-cw": "<path d=\"M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8\" /> <path d=\"M21 3v5h-5\" />", "lock": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /> <path d=\"M7 11V7a5 5 0 0 1 10 0v4\" />", "bell": "<path d=\"M10.268 21a2 2 0 0 0 3.464 0\" /> <path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\" />", "fingerprint": "<path d=\"M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4\" /> <path d=\"M14 13.12c0 2.38 0 6.38-1 8.88\" /> <path d=\"M17.29 21.02c.12-.6.43-2.3.5-3.02\" /> <path d=\"M2 12a10 10 0 0 1 18-6\" /> <path d=\"M2 16h.01\" /> <path d=\"M21.8 16c.2-2 .131-5.354 0-6\" /> <path d=\"M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2\" /> <path d=\"M8.65 22c.21-.66.45-1.32.57-2\" /> <path d=\"M9 6.8a6 6 0 0 1 9 5.2v2\" />", "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> <path d=\"M16 3.128a4 4 0 0 1 0 7.744\" /> <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" /> <circle cx=\"9\" cy=\"7\" r=\"4\" />", "house": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />", "smile": "<path d=\"M15 10V9\" /> <path d=\"M16.472 15a6 6 0 0 1-8.943 0\" /> <path d=\"M9 10V9\" /> <circle cx=\"12\" cy=\"12\" r=\"10\" />", "laugh": "<path d=\"M15 10V9\" /> <path d=\"M7.084 14.302a5.12 5.12 0 0 0 9.833 0 .24.24 0 0 0-.235-.302H7.32a.24.24 0 0 0-.235.302\" /> <path d=\"M9 10V9\" /> <circle cx=\"12\" cy=\"12\" r=\"10\" />", "coffee": "<path d=\"M10 2v2\" /> <path d=\"M14 2v2\" /> <path d=\"M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1\" /> <path d=\"M6 2v2\" />", "moon": "<path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\" />", "cloud-rain": "<path d=\"M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242\" /> <path d=\"M16 14v6\" /> <path d=\"M8 14v6\" /> <path d=\"M12 16v6\" />", "zap": "<path d=\"M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z\" />", "flame": "<path d=\"M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4\" />", "eraser": "<path d=\"M21 21H8a2 2 0 0 1-1.42-.587l-3.994-3.999a2 2 0 0 1 0-2.828l10-10a2 2 0 0 1 2.829 0l5.999 6a2 2 0 0 1 0 2.828L12.834 21\" /> <path d=\"m5.082 11.09 8.828 8.828\" />", "paint-bucket": "<path d=\"M11 7 6 2\" /> <path d=\"M18.992 12H2.041\" /> <path d=\"M21.145 18.38A3.34 3.34 0 0 1 20 16.5a3.3 3.3 0 0 1-1.145 1.88c-.575.46-.855 1.02-.855 1.595A2 2 0 0 0 20 22a2 2 0 0 0 2-2.025c0-.58-.285-1.13-.855-1.595\" /> <path d=\"m8.5 4.5 2.148-2.148a1.205 1.205 0 0 1 1.704 0l7.296 7.296a1.205 1.205 0 0 1 0 1.704l-7.592 7.592a3.615 3.615 0 0 1-5.112 0l-3.888-3.888a3.615 3.615 0 0 1 0-5.112L5.67 7.33\" />", "highlighter": "<path d=\"m9 11-6 6v3h9l3-3\" /> <path d=\"m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4\" />", "move": "<path d=\"M12 2v20\" /> <path d=\"m15 19-3 3-3-3\" /> <path d=\"m19 9 3 3-3 3\" /> <path d=\"M2 12h20\" /> <path d=\"m5 9-3 3 3 3\" /> <path d=\"m9 5 3-3 3 3\" />", "slash": "<path d=\"M22 2 2 22\" />", "arrow-up-right": "<path d=\"M7 7h10v10\" /> <path d=\"M7 17 17 7\" />", "square": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" />", "circle": "<circle cx=\"12\" cy=\"12\" r=\"10\" />", "star": "<path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z\" />", "rainbow": "<path d=\"M22 17a10 10 0 0 0-20 0\" /> <path d=\"M6 17a6 6 0 0 1 12 0\" /> <path d=\"M10 17a2 2 0 0 1 4 0\" />", "delete": "<path d=\"M10 5a2 2 0 0 0-1.344.519l-6.328 5.74a1 1 0 0 0 0 1.481l6.328 5.741A2 2 0 0 0 10 19h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z\" /> <path d=\"m12 9 6 6\" /> <path d=\"m18 9-6 6\" />", "copy": "<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\" /> <path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\" />", "check": "<path d=\"M20 6 9 17l-5-5\" />", "film": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" /> <path d=\"M7 3v18\" /> <path d=\"M3 7.5h4\" /> <path d=\"M3 12h18\" /> <path d=\"M3 16.5h4\" /> <path d=\"M17 3v18\" /> <path d=\"M17 7.5h4\" /> <path d=\"M17 16.5h4\" />", "bring-to-front": "<rect x=\"8\" y=\"8\" width=\"8\" height=\"8\" rx=\"2\" /> <path d=\"M4 10a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2\" /> <path d=\"M14 20a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2\" />", "wand-sparkles": "<path d=\"m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72\" /> <path d=\"m14 7 3 3\" /> <path d=\"M5 6v4\" /> <path d=\"M19 14v4\" /> <path d=\"M10 2v2\" /> <path d=\"M7 8H3\" /> <path d=\"M21 16h-4\" /> <path d=\"M11 3H9\" />", "grip": "<circle cx=\"12\" cy=\"5\" r=\"1\" /> <circle cx=\"19\" cy=\"5\" r=\"1\" /> <circle cx=\"5\" cy=\"5\" r=\"1\" /> <circle cx=\"12\" cy=\"12\" r=\"1\" /> <circle cx=\"19\" cy=\"12\" r=\"1\" /> <circle cx=\"5\" cy=\"12\" r=\"1\" /> <circle cx=\"12\" cy=\"19\" r=\"1\" /> <circle cx=\"19\" cy=\"19\" r=\"1\" /> <circle cx=\"5\" cy=\"19\" r=\"1\" />", "brush": "<path d=\"m11 10 3 3\" /> <path d=\"M6.5 21A3.5 3.5 0 1 0 3 17.5a2.62 2.62 0 0 1-.708 1.792A1 1 0 0 0 3 21z\" /> <path d=\"M9.969 17.031 21.378 5.624a1 1 0 0 0-3.002-3.002L6.967 14.031\" />"};
+</script><script>window.PB_CFG=/*CFG*/null;</script><script>const ICONS={"heart": "<path d=\"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5\" />", "gift": "<path d=\"M12 7v14\" /> <path d=\"M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8\" /> <path d=\"M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5\" /> <rect x=\"3\" y=\"7\" width=\"18\" height=\"4\" rx=\"1\" />", "camera": "<path d=\"M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z\" /> <circle cx=\"12\" cy=\"13\" r=\"3\" />", "pencil": "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" /> <path d=\"m15 5 4 4\" />", "message-circle": "<path d=\"M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719\" />", "calendar-heart": "<path d=\"M12.127 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5.125\" /> <path d=\"M14.62 17.8A2.25 2.25 0 1 1 18 14.836a2.25 2.25 0 1 1 3.38 2.966l-2.626 2.856a.998.998 0 0 1-1.507 0z\" /> <path d=\"M16 2v3\" /> <path d=\"M3 9h18\" /> <path d=\"M8 2v3\" />", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 6v6l4 2\" />", "settings": "<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" />", "chevron-left": "<path d=\"m15 18-6-6 6-6\" />", "chevron-right": "<path d=\"m9 18 6-6-6-6\" />", "send": "<path d=\"M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z\" /> <path d=\"M20.7 3.3 9.34 14.66\" />", "image": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\" /> <circle cx=\"9\" cy=\"9\" r=\"2\" /> <path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\" />", "sticker": "<path d=\"M21 9a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z\" /> <path d=\"M15 3v5a1 1 0 0 0 1 1h5\" /> <path d=\"M8 13h.01\" /> <path d=\"M16 13h.01\" /> <path d=\"M10 16s.8 1 2 1c1.3 0 2-1 2-1\" />", "type": "<path d=\"M12 4v16\" /> <path d=\"M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2\" /> <path d=\"M9 20h6\" />", "undo-2": "<path d=\"M9 14 4 9l5-5\" /> <path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11\" />", "redo-2": "<path d=\"m15 14 5-5-5-5\" /> <path d=\"M20 9H9.5A5.5 5.5 0 0 0 4 14.5 5.5 5.5 0 0 0 9.5 20H13\" />", "trash-2": "<path d=\"M10 11v6\" /> <path d=\"M14 11v6\" /> <path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\" /> <path d=\"M3 6h18\" /> <path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\" />", "sparkles": "<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\" /> <path d=\"M20 2v4\" /> <path d=\"M22 4h-4\" /> <circle cx=\"4\" cy=\"20\" r=\"2\" />", "plus": "<path d=\"M5 12h14\" /> <path d=\"M12 5v14\" />", "minus": "<path d=\"M5 12h14\" />", "rotate-cw": "<path d=\"M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8\" /> <path d=\"M21 3v5h-5\" />", "lock": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /> <path d=\"M7 11V7a5 5 0 0 1 10 0v4\" />", "bell": "<path d=\"M10.268 21a2 2 0 0 0 3.464 0\" /> <path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\" />", "fingerprint": "<path d=\"M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4\" /> <path d=\"M14 13.12c0 2.38 0 6.38-1 8.88\" /> <path d=\"M17.29 21.02c.12-.6.43-2.3.5-3.02\" /> <path d=\"M2 12a10 10 0 0 1 18-6\" /> <path d=\"M2 16h.01\" /> <path d=\"M21.8 16c.2-2 .131-5.354 0-6\" /> <path d=\"M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2\" /> <path d=\"M8.65 22c.21-.66.45-1.32.57-2\" /> <path d=\"M9 6.8a6 6 0 0 1 9 5.2v2\" />", "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> <path d=\"M16 3.128a4 4 0 0 1 0 7.744\" /> <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" /> <circle cx=\"9\" cy=\"7\" r=\"4\" />", "house": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />", "smile": "<path d=\"M15 10V9\" /> <path d=\"M16.472 15a6 6 0 0 1-8.943 0\" /> <path d=\"M9 10V9\" /> <circle cx=\"12\" cy=\"12\" r=\"10\" />", "laugh": "<path d=\"M15 10V9\" /> <path d=\"M7.084 14.302a5.12 5.12 0 0 0 9.833 0 .24.24 0 0 0-.235-.302H7.32a.24.24 0 0 0-.235.302\" /> <path d=\"M9 10V9\" /> <circle cx=\"12\" cy=\"12\" r=\"10\" />", "coffee": "<path d=\"M10 2v2\" /> <path d=\"M14 2v2\" /> <path d=\"M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1\" /> <path d=\"M6 2v2\" />", "moon": "<path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\" />", "cloud-rain": "<path d=\"M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242\" /> <path d=\"M16 14v6\" /> <path d=\"M8 14v6\" /> <path d=\"M12 16v6\" />", "zap": "<path d=\"M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z\" />", "flame": "<path d=\"M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4\" />", "eraser": "<path d=\"M21 21H8a2 2 0 0 1-1.42-.587l-3.994-3.999a2 2 0 0 1 0-2.828l10-10a2 2 0 0 1 2.829 0l5.999 6a2 2 0 0 1 0 2.828L12.834 21\" /> <path d=\"m5.082 11.09 8.828 8.828\" />", "paint-bucket": "<path d=\"M11 7 6 2\" /> <path d=\"M18.992 12H2.041\" /> <path d=\"M21.145 18.38A3.34 3.34 0 0 1 20 16.5a3.3 3.3 0 0 1-1.145 1.88c-.575.46-.855 1.02-.855 1.595A2 2 0 0 0 20 22a2 2 0 0 0 2-2.025c0-.58-.285-1.13-.855-1.595\" /> <path d=\"m8.5 4.5 2.148-2.148a1.205 1.205 0 0 1 1.704 0l7.296 7.296a1.205 1.205 0 0 1 0 1.704l-7.592 7.592a3.615 3.615 0 0 1-5.112 0l-3.888-3.888a3.615 3.615 0 0 1 0-5.112L5.67 7.33\" />", "highlighter": "<path d=\"m9 11-6 6v3h9l3-3\" /> <path d=\"m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4\" />", "move": "<path d=\"M12 2v20\" /> <path d=\"m15 19-3 3-3-3\" /> <path d=\"m19 9 3 3-3 3\" /> <path d=\"M2 12h20\" /> <path d=\"m5 9-3 3 3 3\" /> <path d=\"m9 5 3-3 3 3\" />", "slash": "<path d=\"M22 2 2 22\" />", "arrow-up-right": "<path d=\"M7 7h10v10\" /> <path d=\"M7 17 17 7\" />", "square": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" />", "circle": "<circle cx=\"12\" cy=\"12\" r=\"10\" />", "star": "<path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z\" />", "rainbow": "<path d=\"M22 17a10 10 0 0 0-20 0\" /> <path d=\"M6 17a6 6 0 0 1 12 0\" /> <path d=\"M10 17a2 2 0 0 1 4 0\" />", "delete": "<path d=\"M10 5a2 2 0 0 0-1.344.519l-6.328 5.74a1 1 0 0 0 0 1.481l6.328 5.741A2 2 0 0 0 10 19h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z\" /> <path d=\"m12 9 6 6\" /> <path d=\"m18 9-6 6\" />", "copy": "<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\" /> <path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\" />", "check": "<path d=\"M20 6 9 17l-5-5\" />", "film": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" /> <path d=\"M7 3v18\" /> <path d=\"M3 7.5h4\" /> <path d=\"M3 12h18\" /> <path d=\"M3 16.5h4\" /> <path d=\"M17 3v18\" /> <path d=\"M17 7.5h4\" /> <path d=\"M17 16.5h4\" />", "bring-to-front": "<rect x=\"8\" y=\"8\" width=\"8\" height=\"8\" rx=\"2\" /> <path d=\"M4 10a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2\" /> <path d=\"M14 20a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2\" />", "wand-sparkles": "<path d=\"m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72\" /> <path d=\"m14 7 3 3\" /> <path d=\"M5 6v4\" /> <path d=\"M19 14v4\" /> <path d=\"M10 2v2\" /> <path d=\"M7 8H3\" /> <path d=\"M21 16h-4\" /> <path d=\"M11 3H9\" />", "grip": "<circle cx=\"12\" cy=\"5\" r=\"1\" /> <circle cx=\"19\" cy=\"5\" r=\"1\" /> <circle cx=\"5\" cy=\"5\" r=\"1\" /> <circle cx=\"12\" cy=\"12\" r=\"1\" /> <circle cx=\"19\" cy=\"12\" r=\"1\" /> <circle cx=\"5\" cy=\"12\" r=\"1\" /> <circle cx=\"12\" cy=\"19\" r=\"1\" /> <circle cx=\"19\" cy=\"19\" r=\"1\" /> <circle cx=\"5\" cy=\"19\" r=\"1\" />", "brush": "<path d=\"m11 10 3 3\" /> <path d=\"M6.5 21A3.5 3.5 0 1 0 3 17.5a2.62 2.62 0 0 1-.708 1.792A1 1 0 0 0 3 21z\" /> <path d=\"M9.969 17.031 21.378 5.624a1 1 0 0 0-3.002-3.002L6.967 14.031\" />", "x": "<path d=\"M18 6 6 18\" /><path d=\"m6 6 12 12\" />", "sun": "<circle cx=\"12\" cy=\"12\" r=\"4\" /><path d=\"M12 2v2\" /><path d=\"M12 20v2\" /><path d=\"m4.93 4.93 1.41 1.41\" /><path d=\"m17.66 17.66 1.41 1.41\" /><path d=\"M2 12h2\" /><path d=\"M20 12h2\" /><path d=\"m6.34 17.66-1.41 1.41\" /><path d=\"m19.07 4.93-1.41 1.41\" />", "cloud-sun": "<path d=\"M12 2v2\" /><path d=\"m4.93 4.93 1.41 1.41\" /><path d=\"M20 12h2\" /><path d=\"m19.07 4.93-1.41 1.41\" /><path d=\"M15.947 12.65a4 4 0 0 0-5.925-4.128\" /><path d=\"M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6\" />", "cloud-fog": "<path d=\"M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242\" /><path d=\"M16 17H7\" /><path d=\"M17 21H9\" />", "snowflake": "<path d=\"m10 20-1.25-2.5L6 18\" /><path d=\"M10 4 8.75 6.5 6 6\" /><path d=\"m14 20 1.25-2.5L18 18\" /><path d=\"m14 4 1.25 2.5L18 6\" /><path d=\"m17 21-3-6h-4\" /><path d=\"m17 3-3 6 1.5 3\" /><path d=\"M2 12h6.5L10 9\" /><path d=\"m20 10-1.5 2 1.5 2\" /><path d=\"M22 12h-6.5L14 15\" /><path d=\"m4 10 1.5 2L4 14\" /><path d=\"m7 21 3-6-1.5-3\" /><path d=\"m7 3 3 6h4\" />", "cloud-lightning": "<path d=\"M6 16.326A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 .5 8.973\" /><path d=\"m13 12-3 5h4l-3 5\" />", "circle-check": "<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"m16 9-5.5 5.5L8 12\" />", "circle-x": "<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"m15 9-6 6\" /><path d=\"m9 9 6 6\" />", "triangle-alert": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\" /><path d=\"M12 9v4\" /><path d=\"M12 17h.01\" />", "circle-dot": "<circle cx=\"12\" cy=\"12\" r=\"1\" /><circle cx=\"12\" cy=\"12\" r=\"10\" />", "grid-3x3": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" /><path d=\"M3 9h18\" /><path d=\"M3 15h18\" /><path d=\"M9 3v18\" /><path d=\"M15 3v18\" />", "disc-3": "<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M6 12c0-1.7.7-3.2 1.8-4.2\" /><circle cx=\"12\" cy=\"12\" r=\"2\" /><path d=\"M18 12c0 1.7-.7 3.2-1.8 4.2\" />", "square-dashed": "<path d=\"M5 3a2 2 0 0 0-2 2\" /><path d=\"M19 3a2 2 0 0 1 2 2\" /><path d=\"M21 19a2 2 0 0 1-2 2\" /><path d=\"M5 21a2 2 0 0 1-2-2\" /><path d=\"M9 3h1\" /><path d=\"M9 21h1\" /><path d=\"M14 3h1\" /><path d=\"M14 21h1\" /><path d=\"M3 9v1\" /><path d=\"M21 9v1\" /><path d=\"M3 14v1\" /><path d=\"M21 14v1\" />", "layers": "<path d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\" /><path d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\" /><path d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\" />", "ship": "<path d=\"M12 2v2\" /><path d=\"M12 9.189V13\" /><path d=\"M19 12V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6\" /><path d=\"M19.38 19A11.6 11.6 0 0 0 21 13l-8.188-3.639a2 2 0 0 0-1.624 0L3 13.001a11.6 11.6 0 0 0 2.81 7.76\" /><path d=\"M2 20c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1s1.2 1 2.5 1c2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1\" />", "spell-check": "<path d=\"m20 15-5.5 5.5L12 18\" /><path d=\"m4 16 6-12 5.115 10.23\" /><path d=\"M6 12h8\" />", "hash": "<line x1=\"4\" x2=\"20\" y1=\"9\" y2=\"9\" /><line x1=\"4\" x2=\"20\" y1=\"15\" y2=\"15\" /><line x1=\"10\" x2=\"8\" y1=\"3\" y2=\"21\" /><line x1=\"16\" x2=\"14\" y1=\"3\" y2=\"21\" />", "clapperboard": "<path d=\"m12.296 3.464 3.02 3.956\" /><path d=\"M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3z\" /><path d=\"M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" /><path d=\"m6.18 5.276 3.1 3.899\" />", "dices": "<rect width=\"12\" height=\"12\" x=\"2\" y=\"10\" rx=\"2\" ry=\"2\" /><path d=\"m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6\" /><path d=\"M6 18h.01\" /><path d=\"M10 14h.01\" /><path d=\"M15 6h.01\" /><path d=\"M18 9h.01\" />", "hand": "<path d=\"M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2\" /><path d=\"M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2\" /><path d=\"M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8\" /><path d=\"M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15\" />", "target": "<circle cx=\"12\" cy=\"12\" r=\"10\" /><circle cx=\"12\" cy=\"12\" r=\"6\" /><circle cx=\"12\" cy=\"12\" r=\"2\" />", "circle-help": "<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5\" /><path d=\"M12 17h.01\" />", "eye": "<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\" /><circle cx=\"12\" cy=\"12\" r=\"3\" />", "x-circle": "<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"m15 9-6 6\" /><path d=\"m9 9 6 6\" />", "flower-2": "<path d=\"M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1\" /><circle cx=\"12\" cy=\"8\" r=\"2\" /><path d=\"M12 10v12\" /><path d=\"M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5\" /><path d=\"M12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5\" />", "cherry": "<path d=\"M2 17a5 5 0 0 0 10 0c0-2.76-2.5-5-5-3-2.5-2-5 .24-5 3\" /><path d=\"M12 17a5 5 0 0 0 10 0c0-2.76-2.5-5-5-3-2.5-2-5 .24-5 3\" /><path d=\"M7 14c3.22-2.91 4.29-8.75 5-12 1.66 2.38 4.94 9 5 12\" /><path d=\"M22 9c-4.29 0-7.14-2.33-10-7 5.71 0 10 4.67 10 7\" />", "cake": "<path d=\"M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8\" /><path d=\"M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1\" /><path d=\"M2 21h20\" /><path d=\"M7 8v3\" /><path d=\"M12 8v3\" /><path d=\"M17 8v3\" /><path d=\"M7 4h.01\" /><path d=\"M12 4h.01\" /><path d=\"M17 4h.01\" />", "mail": "<path d=\"m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7\" /><rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\" />", "cat": "<path d=\"M12 5c.67 0 1.35.09 2 .26 1.78-2 5.03-2.84 6.42-2.26 1.4.58-.42 7-.42 7 .57 1.07 1 2.24 1 3.44C21 17.9 16.97 21 12 21s-9-3-9-7.56c0-1.25.5-2.4 1-3.44 0 0-1.89-6.42-.5-7s4.72.23 6.5 2.23A9 9 0 0 1 12 5\" /><path d=\"M8 14v.5\" /><path d=\"M16 14v.5\" /><path d=\"M11.25 16.25h1.5L12 17z\" />", "bomb": "<circle cx=\"11\" cy=\"13\" r=\"9\" /><path d=\"M14.35 4.65 16.3 2.7a2.41 2.41 0 0 1 3.4 0l1.6 1.6a2.4 2.4 0 0 1 0 3.4l-1.95 1.95\" /><path d=\"m22 2-1.5 1.5\" />", "waves": "<path d=\"M2 12q2.5 2 5 0t5 0 5 0 5 0\" /><path d=\"M2 19q2.5 2 5 0t5 0 5 0 5 0\" /><path d=\"M2 5q2.5 2 5 0t5 0 5 0 5 0\" />", "scissors": "<circle cx=\"6\" cy=\"6\" r=\"3\" /><path d=\"M8.12 8.12 12 12\" /><path d=\"M20 4 8.12 15.88\" /><circle cx=\"6\" cy=\"18\" r=\"3\" /><path d=\"M14.8 14.8 20 20\" />", "file": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\" /><path d=\"M14 2v5a1 1 0 0 0 1 1h5\" />", "hand-metal": "<path d=\"M18 12.5V10a2 2 0 0 0-2-2 2 2 0 0 0-2 2v1.4\" /><path d=\"M14 11V9a2 2 0 1 0-4 0v2\" /><path d=\"M10 10.5V5a2 2 0 1 0-4 0v9\" /><path d=\"m7 15-1.76-1.76a2 2 0 0 0-2.83 2.82l3.6 3.6C7.5 21.14 9.2 22 12 22h2a8 8 0 0 0 8-8V7a2 2 0 1 0-4 0v5\" />", "party-popper": "<path d=\"M10 2.015a3 3 0 0 1 .836 3.216\" /><path d=\"M14.53 8.849c0-.798.37-1.596 1.755-1.596 1.126 0 1.855-.515 1.855-1.684C18.153 2.948 20.6 2 22 2\" /><path d=\"M15 2h.01\" /><path d=\"M21 16h.01\" /><path d=\"M22 11.764a3 3 0 0 0-4.246.247\" /><path d=\"M22 7h.01\" /><path d=\"M3.828 15.828 8.13 20.13\" /><path d=\"m5.46 11.462 7.001 7\" /><path d=\"M6 3h.01\" /><path d=\"M6.591 8.465a1 1 0 0 1 1.585-.249l7.595 7.454a1 1 0 0 1-.341 1.646l-12.134 4.68A1 1 0 0 1 2 20.713L6.54 8.579z\" />"};
 const gifenc=(()=>{const module={exports:{}},exports=module.exports;
 var __defProp = Object.defineProperty;
 var __markAsModule = (target) => __defProp(target, "__esModule", {value: true});
@@ -1106,7 +1175,9 @@ const $ = (s, e = document) => e.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const icon = n => `<svg class="i" viewBox="0 0 24 24">${ICONS[n]}</svg>`;
 let CFG = window.PB_CFG || (window.Native ? JSON.parse(Native.config()) : { platform: 'ios', settings: {} });
-CFG.settings = Object.assign({ theme: 'cocon', shape: 'pill', anim: true, remind: true, hour: 20, live: true, pin: '', bio: false }, CFG.settings);
+CFG.settings = Object.assign({ theme: 'peche', shape: 'pill', anim: true, remind: true, hour: 20, live: true, pin: '', bio: false }, CFG.settings);
+// refonte : l’ancien thème par défaut passe à « Pêche » une seule fois (Cocon reste au choix)
+if (!CFG.settings.v14) { if (CFG.settings.theme === 'cocon') CFG.settings.theme = 'peche'; CFG.settings.v14 = 1; }
 const SET = CFG.settings, ANDROID = CFG.platform === 'android', WEB = CFG.platform === 'web';
 
 // ---------- Pont vers le téléphone ----------
@@ -1181,6 +1252,7 @@ async function send(kind, body, image) {
   // un même geste ne repart qu'après 3 secondes
   if (kind === 'pensee') setTimeout(() => sending.delete(id), 3000); else sending.delete(id);
   post('sent', {});
+  if (kind !== 'pensee') flight();
   if (kind === 'pensee') { toast('Envoyé'); return; }
   go('home'); toast('Envoyé avec amour');
 }
@@ -1629,7 +1701,7 @@ SCREENS.home = app => {
     together > 0 && `<span class="pill">${icon('calendar-heart')}${together} jours ensemble</span>`,
     until >= 0 && until !== null && `<span class="pill">${icon('clock')}${until ? `J-${until}` : 'Aujourd’hui'} ${esc(S.meet_label || 'on se retrouve')}</span>`].filter(Boolean);
   if (chips.length) html += `<div class="row chips">${chips.map(c => `<div class="fix">${c}</div>`).join('')}</div>`;
-  if (g) html += `<div class="card gift">${g.opened ? `<h2>Ton cadeau du jour</h2><div class="note">${esc(g.body)}</div>` : `<div class="box"><i class="b"></i><i class="v"></i><i class="l"></i><i class="k"></i><i class="k"></i></div><h2 style="margin:0">Un cadeau pour toi</h2><button class="primary" data-open="${g.day}">${icon('gift')}Déballer</button>`}</div>`;
+  if (g) html += `<div class="card gift">${g.opened ? `<h2>Ton cadeau du jour</h2><div class="note">${esc(g.body)}</div>` : `<div class="box">${boxSVG()}</div><h2 style="margin:0">Un cadeau pour toi</h2><button class="primary" data-open="${g.day}">${icon('gift')}Déballer</button>`}</div>`;
   if (l) html += `<div class="card">${l.image ? media(l.image) : ''}${l.body ? `<div class="note">${esc(l.body)}</div>` : ''}<div class="row" style="margin-top:12px">${['❤️', '😂', '🥹', '😘'].map(r => `<button data-react="${r}">${r}</button>`).join('')}</div></div>`;
   html += `<div class="card"><h2>Un petit geste</h2><div class="grid">${Object.entries(NUDGES).map(([k, [n, i]]) => `<button class="tile" data-nudge="${k}">${icon(i)}${n}</button>`).join('')}</div></div>`;
   html += questionCard();
@@ -1639,7 +1711,7 @@ SCREENS.home = app => {
     const b = e.target.closest('button'); if (!b) return;
     const d = b.dataset;
     try {
-      if (d.open) { $('.box', app).classList.add('open'); await new Promise(r => setTimeout(r, SET.anim ? 650 : 0)); await me('pb_open', { p_day: d.open }); rain('coeur'); S.gift = (await me('pb_state')).gift; render(); }
+      if (d.open) { await openBox($('.box', app)); await me('pb_open', { p_day: d.open }); rain('coeur'); S.gift = (await me('pb_state')).gift; render(); unfold(); }
       if (d.nudge) { rain(d.nudge); await send('pensee', d.nudge); }
       if (d.react) { await me('pb_react', { p_id: l.id, p_reaction: d.react }); toast('Réaction envoyée'); }
     } catch (x) { toast(x.message); }
@@ -1787,7 +1859,7 @@ SCREENS.month = async (app, offset = 0) => {
   } catch (x) { toast(x.message); }
 };
 
-const THEMES = { cocon: ['Cocon', '#f3ede2', '#6f9a84', '#b8946f'], latte: ['Latte', '#efe6da', '#a57049', '#d0a97f'], rose: ['Rose', '#f9eeec', '#c4687a', '#e0a39a'], lavande: ['Lavande', '#efecf7', '#7a6cb0', '#b79fc9'], epure: ['Épuré', '#f2f2f7', '#1c1c1e', '#8a8a8f'], nuit: ['Nuit', '#16171c', '#e2b58c', '#9fb8a6'] };
+const THEMES = { peche: ['Pêche', '#fdf1e7', '#b8566a', '#e98f72'], cocon: ['Cocon', '#f3ede2', '#6f9a84', '#b8946f'], latte: ['Latte', '#efe6da', '#a57049', '#d0a97f'], rose: ['Rose', '#f9eeec', '#c4687a', '#e0a39a'], lavande: ['Lavande', '#efecf7', '#7a6cb0', '#b79fc9'], epure: ['Épuré', '#f2f2f7', '#1c1c1e', '#8a8a8f'], nuit: ['Nuit', '#2a1729', '#f09a88', '#f6bd8e'] };
 const sw = (key, on) => `<button class="switch ${on ? 'on' : ''}" data-sw="${key}" role="switch" aria-checked="${!!on}" aria-label="${key}"><i></i></button>`;
 const line = (i, title, small, control) => `<div class="line">${icon(i)}<div><b>${title}</b>${small ? `<small>${small}</small>` : ''}</div>${control}</div>`;
 const act = (name, label) => `<button class="fix" data-act="${name}">${label}</button>`;
@@ -1887,7 +1959,7 @@ function ntfySheet() {
 }
 
 SCREENS.welcome = app => {
-  app.innerHTML = head('Notre petite boîte', 'Un endroit rien que pour vous deux') + `<div class="card gift"><div class="box"><i class="b"></i><i class="v"></i><i class="l"></i><i class="k"></i><i class="k"></i></div></div>
+  app.innerHTML = head('Notre petite boîte', 'Un endroit rien que pour vous deux') + `<div class="card gift"><div class="box">${boxSVG()}</div></div>
   <div class="card"><h2>J’ai une invitation ou une clé</h2><textarea id="inv" rows="3" placeholder="PB1.… ou PBR.…"></textarea><button class="primary wide" data-join style="margin-top:12px">Ouvrir la boîte</button></div>
   ${ANDROID ? '' : `<div class="card"><h2>Créer notre boîte</h2><input type="text" id="url" placeholder="Adresse Supabase"><input type="text" id="key" placeholder="Clé publique" style="margin-top:8px"><button class="wide" data-create style="margin-top:12px">Créer</button></div>`}`;
   app.onclick = async e => {
@@ -1910,7 +1982,7 @@ SCREENS.welcome = app => {
 };
 
 // ---------- Version 12 ----------
-const VERSION = 13;
+const VERSION = 14;
 const store = {
   get(k, d) { try { const v = JSON.parse(localStorage.getItem('pb_' + k)); return v === null ? d : v; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('pb_' + k, JSON.stringify(v)); return true; } catch (e) { return false; } },
@@ -1974,7 +2046,7 @@ send = async function (kind, body, image, extra = {}) {
   replayData = null; remember(); post('sent', {});
   if (queued) toast('Pas de réseau : ça partira tout seul');
   else if (o.at) toast('Programmé');
-  else { toast(kind === 'pensee' ? 'Envoyé' : 'Envoyé avec amour'); if (r && r.id) undoBar(r.id); }
+  else { toast(kind === 'pensee' ? 'Envoyé' : 'Envoyé avec amour'); if (r && r.id) undoBar(r.id); if (kind !== 'pensee') flight(); }
   if (kind !== 'pensee') go('home');
   refresh(true);
 };
@@ -2094,9 +2166,9 @@ SCREENS.home = app => {
     if (l.meta && l.meta.guess && !l.surprise) received.insertAdjacentHTML('beforeend', '<button class="wide" data-guess>Deviner</button>');
   }
   if (received && linkOf(l) && !l.surprise) received.insertAdjacentHTML('afterbegin', klipyFigure(linkOf(l)));
-  if (received) { const row = $('[data-react]', received); if (row) row.parentNode.insertAdjacentHTML('beforeend', `<button data-emoji="${l.id}" aria-label="Autre emoji">＋</button>`); }
+  if (received) { const row = $('[data-react]', received); if (row) row.parentNode.insertAdjacentHTML('beforeend', `<button data-emoji="${l.id}" aria-label="Autre emoji">${icon('plus')}</button>`); }
   const extra = [];
-  if (m && m.kind !== 'pensee') extra.push(`<span class="pill">${m.seen ? 'Vu ✓' : 'Envoyé, pas encore vu'}</span>`);
+  if (m && m.kind !== 'pensee') extra.push(`<span class="pill">${m.seen ? icon('check') + 'Vu' : 'Envoyé, pas encore vu'}</span>`);
   if (S.pending) extra.push(`<button class="pill" data-go-history>${icon('clock')}${S.pending} programmé${S.pending > 1 ? 's' : ''}</button>`);
   if (S.other_version > VERSION) extra.push('<span class="pill">Une version plus récente existe</span>');
   if (extra.length) app.querySelector('header').insertAdjacentHTML('afterend', `<div class="row chips">${extra.map(c => `<div class="fix">${c}</div>`).join('')}</div>`);
@@ -2117,7 +2189,7 @@ SCREENS.home = app => {
 
 // ---------- Souvenirs ----------
 SCREENS.history = async app => {
-  app.innerHTML = head('Souvenirs', 'Tout s’efface 24 h après l’envoi') + `<div class="row" style="margin-bottom:12px"><input type="text" id="q" placeholder="Chercher un mot" aria-label="Chercher"><button class="fix" data-fav>★ Favoris</button></div><div id="list"><div class="card sub">Ouverture…</div></div>`;
+  app.innerHTML = head('Souvenirs', 'Tout s’efface 24 h après l’envoi') + `<div class="row" style="margin-bottom:12px"><input type="text" id="q" placeholder="Chercher un mot" aria-label="Chercher"><button class="fix" data-fav>${icon('star')}Favoris</button></div><div id="list"><div class="card sub">Ouverture…</div></div>`;
   let list = [], fav = false, watcher = null;
   const favs = () => store.get('favs', []);
   const title = e => e.kind === 'pensee' ? (NUDGES[e.body] || NUDGES.coeur)[0] : e.body;
@@ -2130,10 +2202,10 @@ SCREENS.history = async app => {
       const pic = e.kind === 'voix' ? `<div data-voice="${e.id}"><button class="wide" data-listen="${e.id}">Écouter</button></div>`
         : hidden ? `<button class="primary wide" data-open-s="${e.id}">${icon('gift')}Découvrir la surprise</button>`
           : linkOf(e) ? klipyFigure(linkOf(e)) : e.image ? media(e.image) : e.has_image ? `<img class="media lazy" data-img="${e.id}" alt="" style="min-height:120px">` : '';
-      return `<div class="card"><div class="row" style="margin-bottom:10px"><span class="fix pill">${e.mine ? 'Toi' : other()}</span><span class="sub">${esc(e.at)}${e.pending ? ' · programmé' : e.mine && e.kind !== 'pensee' ? (e.seen ? ' · vu ✓' : '') : ''}${e.reaction ? ' · ' + esc(e.reaction) : ''}</span></div>${pic}${hidden ? '' : title(e) ? `<div class="note">${esc(title(e))}</div>` : ''}
-        ${e.kind === 'pensee' || hidden || fav && !e.favkept ? '' : `<div class="row">${!e.mine && !fav ? ['❤️', '😂', '🥹', '😘'].map(r => `<button data-id="${e.id}" data-r="${r}">${r}</button>`).join('') + `<button data-emoji="${e.id}" aria-label="Autre emoji">＋</button>` : ''}</div>`}
-        ${e.pending ? `<button class="wide" data-cancel="${e.id}">Annuler cet envoi</button>` : hidden || e.kind === 'pensee' ? '' : `<div class="row" style="margin-top:8px"><button data-star="${e.id}">${favs().some(f => f.id === e.id) ? '★ Gardé' : '☆ Garder'}</button>${e.kind !== 'voix' && (e.has_image || e.image) ? `<button data-save="${e.id}">Enregistrer</button>` : ''}</div>`}</div>`;
-    }).join('') : `<div class="card gift sub">${q ? 'Aucun mot ne correspond.' : fav ? 'Touche ☆ pour garder un souvenir sur ce téléphone.' : 'Rien pour l’instant. Fais le premier geste.'}</div>`;
+      return `<div class="card"><div class="row" style="margin-bottom:10px"><span class="fix pill">${e.mine ? 'Toi' : other()}</span><span class="sub">${esc(e.at)}${e.pending ? ' · programmé' : e.mine && e.kind !== 'pensee' ? (e.seen ? ' · vu' : '') : ''}${e.reaction ? ' · ' + esc(e.reaction) : ''}</span></div>${pic}${hidden ? '' : title(e) ? `<div class="note">${esc(title(e))}</div>` : ''}
+        ${e.kind === 'pensee' || hidden || fav && !e.favkept ? '' : `<div class="row">${!e.mine && !fav ? ['❤️', '😂', '🥹', '😘'].map(r => `<button data-id="${e.id}" data-r="${r}">${r}</button>`).join('') + `<button data-emoji="${e.id}" aria-label="Autre emoji">${icon('plus')}</button>` : ''}</div>`}
+        ${e.pending ? `<button class="wide" data-cancel="${e.id}">Annuler cet envoi</button>` : hidden || e.kind === 'pensee' ? '' : `<div class="row" style="margin-top:8px"><button data-star="${e.id}">${favs().some(f => f.id === e.id) ? `<span class="solid">${icon('star')}</span>Gardé` : `${icon('star')}Garder`}</button>${e.kind !== 'voix' && (e.has_image || e.image) ? `<button data-save="${e.id}">Enregistrer</button>` : ''}</div>`}</div>`;
+    }).join('') : `<div class="card gift sub">${q ? 'Aucun mot ne correspond.' : fav ? 'Touche l’étoile pour garder un souvenir sur ce téléphone.' : 'Rien pour l’instant. Fais le premier geste.'}</div>`;
     watcher?.disconnect();
     watcher = new IntersectionObserver(es => { for (const x of es) if (x.isIntersecting) { watcher.unobserve(x.target); image(+x.target.dataset.img).then(b => x.target.src = src(b)).catch(() => x.target.remove()); } }, { rootMargin: '300px' });
     for (const i of app.querySelectorAll('img.lazy')) watcher.observe(i);
@@ -2255,12 +2327,12 @@ const THEMES_Q = {
 };
 const plainQuestion = question;
 question = () => { const t = THEMES_Q[S.qtheme]; return t ? t[dayNumber(S.today) % t.length] : plainQuestion(); };
-const WMO = c => c === 0 ? '☀️' : c < 4 ? '⛅' : c < 50 ? '🌫️' : c < 70 ? '🌧️' : c < 80 ? '❄️' : c < 90 ? '🌦️' : '⛈️';
+const WMO = c => icon(c === 0 ? 'sun' : c < 4 ? 'cloud-sun' : c < 50 ? 'cloud-fog' : c < 70 ? 'cloud-rain' : c < 80 ? 'snowflake' : c < 90 ? 'cloud-rain' : 'cloud-lightning');
 async function weather(city) {
   const g = await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=fr&name=' + encodeURIComponent(city))).json();
   if (!g.results) throw new Error('Ville inconnue');
   const p = g.results[0], w = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.latitude}&longitude=${p.longitude}&current=temperature_2m,weather_code`)).json();
-  return `${WMO(w.current.weather_code)} ${Math.round(w.current.temperature_2m)}° à ${p.name}`;
+  return `${WMO(w.current.weather_code)} ${Math.round(w.current.temperature_2m)}° à ${esc(p.name)}`;
 }
 function milestones() {
   if (!S.since) return [];
@@ -2289,8 +2361,8 @@ SCREENS.us = app => {
     try {
       const [counts, wishes, game, cities, stats] = await Promise.all(['countdown', 'wish', 'game', 'city'].map(k => me('pb_get', { p_kind: k })).concat(me('pb_stats')));
       if (page !== 'us' || !$('#counts')) return;
-      $('#counts').innerHTML = counts.sort((a, b) => a.data.d.localeCompare(b.data.d)).map(c => { const n = dayNumber(c.data.d) - dayNumber(S.today); return line('clock', esc(c.data.t), n > 0 ? 'J-' + n : n === 0 ? 'aujourd’hui' : 'passé', `<button class="fix" data-del="countdown" data-key="${esc(c.key)}" aria-label="Supprimer">✕</button>`); }).join('');
-      $('#wishes').innerHTML = wishes.map(w => line('sparkles', w.data.done ? `<s>${esc(w.data.t)}</s>` : esc(w.data.t), '', `<button class="fix" data-done="${esc(w.key)}" aria-label="Fait">✓</button><button class="fix" data-del="wish" data-key="${esc(w.key)}" aria-label="Supprimer">✕</button>`)).join('') || '<p class="sub" style="margin-bottom:10px">Rien encore. Une envie ?</p>';
+      $('#counts').innerHTML = counts.sort((a, b) => a.data.d.localeCompare(b.data.d)).map(c => { const n = dayNumber(c.data.d) - dayNumber(S.today); return line('clock', esc(c.data.t), n > 0 ? 'J-' + n : n === 0 ? 'aujourd’hui' : 'passé', `<button class="fix" data-del="countdown" data-key="${esc(c.key)}" aria-label="Supprimer">${icon('x')}</button>`); }).join('');
+      $('#wishes').innerHTML = wishes.map(w => line('sparkles', w.data.done ? `<s>${esc(w.data.t)}</s>` : esc(w.data.t), '', `<button class="fix" data-done="${esc(w.key)}" aria-label="Fait">${icon('check')}</button><button class="fix" data-del="wish" data-key="${esc(w.key)}" aria-label="Supprimer">${icon('x')}</button>`)).join('') || '<p class="sub" style="margin-bottom:10px">Rien encore. Une envie ?</p>';
       $('#wishes').dataset.list = JSON.stringify(wishes);
       const g = game.find(x => x.key === 'ttt')?.data || { b: '.........', turn: S.role };
       const win = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]].map(l => l.map(i => g.b[i]).join('')).find(x => x === 'XXX' || x === 'OOO');
@@ -2299,7 +2371,7 @@ SCREENS.us = app => {
       $('#ttt').dataset.g = JSON.stringify(g);
       $('#stats').innerHTML = `Série : <b>${stats.streak}</b> jour${stats.streak > 1 ? 's' : ''} d’affilée<br>Toi : ${stats.mine.sends} envois, ${stats.mine.nudges} pensées<br>${other()} : ${stats.theirs ? stats.theirs.sends : 0} envois, ${stats.theirs ? stats.theirs.nudges : 0} pensées`;
       const theirs = cities.find(c => !c.mine);
-      if (theirs) weather(theirs.data.city).then(t => { if ($('#meteo')) $('#meteo').textContent = `Chez ${nick() || 'l’autre'} : ${t}`; }).catch(() => { });
+      if (theirs) weather(theirs.data.city).then(t => { if ($('#meteo')) $('#meteo').innerHTML = `Chez ${esc(nick() || 'l’autre')} : ${t}`; }).catch(() => { });
     } catch (e) { toast(e.message); }
   };
   const put = (kind, key, data) => me('pb_put', { p_kind: kind, p_key: key, p_data: data }).then(fill);
@@ -2391,7 +2463,7 @@ async function colorFrom(file) {
   while (1.05 / (lum(best) + .05) < 4.5) best = best.map(v => v * .92 | 0);
   return '#' + best.map(v => v.toString(16).padStart(2, '0')).join('');
 }
-const TOUR = [['Envoyer', 'Le bouton + en bas : photo, dessin, voix, mot, GIF.'], ['Recevoir', 'Ce que tu reçois s’affiche sur l’accueil et sur ton widget.'], ['Rien ne reste', 'Tout s’efface après 24 h, sauf ce que tu gardes avec ☆.']];
+const TOUR = [['Envoyer', 'Le bouton + en bas : photo, dessin, voix, mot, GIF.'], ['Recevoir', 'Ce que tu reçois s’affiche sur l’accueil et sur ton widget.'], ['Rien ne reste', 'Tout s’efface après 24 h, sauf ce que tu gardes avec l’étoile.']];
 function tour(i = 0) {
   const s = sheet(`<h2>${TOUR[i][0]}</h2><p>${TOUR[i][1]}</p><button class="primary wide" style="margin-top:14px">${i < 2 ? 'Suivant' : 'C’est parti'}</button>`);
   $('button', s).onclick = () => { if (i < 2) tour(i + 1); else { closeSheet(); store.set('toured', true); } };
@@ -2400,11 +2472,11 @@ async function diagnose() {
   const s = sheet('<h2>Tout va bien ?</h2><div id="diag" class="card sub">Vérification…</div><button class="wide" data-tour>Revoir la visite</button>');
   $('[data-tour]', s).onclick = () => tour();
   const out = [], t = Date.now();
-  try { const p = await me('pb_ping'); out.push('✅ Serveur joint en ' + (Date.now() - t) + ' ms', p.joined ? '✅ Vos deux téléphones sont reliés' : '⚠️ L’autre n’a pas encore rejoint'); }
-  catch (e) { out.push('❌ ' + e.message); }
-  out.push(store.get('queue', []).length ? `⚠️ ${store.get('queue', []).length} envoi(s) en attente du réseau` : '✅ Rien en attente');
-  out.push(CFG.widgetSeen ? '✅ Widget actualisé le ' + new Date(CFG.widgetSeen.at).toLocaleString('fr-FR') : 'Widget : ajoute-le depuis « Widgets »', 'Version ' + VERSION);
-  if ($('#diag')) $('#diag').innerHTML = out.map(esc).join('<br>');
+  try { const p = await me('pb_ping'); out.push('%circle-check%Serveur joint en ' + (Date.now() - t) + ' ms', p.joined ? '%circle-check%Vos deux téléphones sont reliés' : '%triangle-alert%L’autre n’a pas encore rejoint'); }
+  catch (e) { out.push('%circle-x%' + e.message); }
+  out.push(store.get('queue', []).length ? `%triangle-alert%${store.get('queue', []).length} envoi(s) en attente du réseau` : '%circle-check%Rien en attente');
+  out.push(CFG.widgetSeen ? '%circle-check%Widget actualisé le ' + new Date(CFG.widgetSeen.at).toLocaleString('fr-FR') : 'Widget : ajoute-le depuis « Widgets »', 'Version ' + VERSION);
+  if ($('#diag')) $('#diag').innerHTML = out.map(t => esc(t).replace(/^%([a-z-]+)%/, (m, i) => icon(i) + ' ')).join('<br>');
 }
 function suggestedHour() {
   const h = store.get('hours', []); if (h.length < 5) return null;
@@ -2417,11 +2489,11 @@ SCREENS.settings = app => {
   const hour = suggestedHour();
   app.insertAdjacentHTML('beforeend', `<div class="card"><h2>À ta façon</h2>
     ${line('smile', 'Surnom de l’autre', esc(SET.nick || 'Son prénom'), act('nick', 'Choisir'))}
-    ${line('image', 'Couleur d’une photo', SET.custom ? 'Personnalisée' : 'Celle du thème', `<label class="btn fix">Choisir<input type="file" accept="image/*" id="tint" hidden></label>${SET.custom ? act('notint', '✕') : ''}`)}
+    ${line('image', 'Couleur d’une photo', SET.custom ? 'Personnalisée' : 'Celle du thème', `<label class="btn fix">Choisir<input type="file" accept="image/*" id="tint" hidden></label>${SET.custom ? act('notint', icon('x')) : ''}`)}
     ${line('type', 'Écriture manuscrite', 'Pour les mots', sw('hand', SET.hand))}
     ${line('grip', 'Ordre du menu Envoyer', '', act('order', 'Régler'))}
     ${line('wand-sparkles', 'Secouer pour ouvrir', 'Le cadeau du jour', sw('shake', SET.shake))}
-    ${ANDROID ? line('square', 'Icône de l’appli', '', act('appicon', 'Choisir')) + line('image', 'Photo de fond du widget « Tout »', '', `<label class="btn fix">Choisir<input type="file" accept="image/*" id="wbg" hidden></label>${act('nowbg', '✕')}`) + line('bell', 'Alertes ntfy', 'Instantanées, avec l’appli ntfy', act('ntfy2', 'Régler')) : ''}
+    ${ANDROID ? line('square', 'Icône de l’appli', '', act('appicon', 'Choisir')) + line('image', 'Photo de fond du widget « Tout »', '', `<label class="btn fix">Choisir<input type="file" accept="image/*" id="wbg" hidden></label>${act('nowbg', icon('x'))}`) + line('bell', 'Alertes ntfy', 'Instantanées, avec l’appli ntfy', act('ntfy2', 'Régler')) : ''}
     ${hour !== null && !WEB && SET.remind && hour !== +SET.hour ? line('clock', 'Rappel mieux placé', `Tu envoies souvent vers ${hour} h`, act('hour', 'Adopter')) : ''}
     </div><div class="card"><h2>Aide</h2>${line('square', 'Widgets pas à pas', '', act('help', 'Voir'))}${line('copy', 'Changer de téléphone', 'Sans rien perdre', act('move', 'Guide'))}${line('zap', 'Tout va bien ?', 'Voir ce qui bloque', act('diag', 'Vérifier'))}</div>`);
   const tint = $('#tint', app); tint.onchange = async () => { const f = tint.files[0]; if (!f) return; try { SET.custom = await colorFrom(f); skin(); save(); render(); } catch (e) { toast(e.message); } };
@@ -2440,7 +2512,7 @@ SCREENS.settings = app => {
       ntfy2() { ntfySheet(); },
       hour() { SET.hour = hour; save(); render(); },
       help() { sheet(`<h2>Widgets pas à pas</h2><div class="card">${ANDROID ? '1. Réglages → Widgets → +.<br>2. Accepte l’ajout.<br>3. Appui long sur le widget pour l’agrandir.' : '1. Ajoute le script « Notre petite boîte » dans Scriptable.<br>2. Appui long sur l’écran d’accueil → Modifier → Ajouter un widget → Scriptable.<br>3. Appui long sur le widget → Modifier → Script.<br>4. Pour Siri : app Raccourcis → Scriptable « Exécuter le script », paramètre <b>pensee</b>.'}</div>`); },
-      move() { const s = sheet(`<h2>Changer de téléphone</h2><div class="card">1. Ici, copie ta clé de secours.<br>2. Envoie-la-toi (note privée), jamais à quelqu’un d’autre.<br>3. Sur le nouveau téléphone, installe l’appli et colle la clé à l’ouverture.<br>4. Efface la note.<p class="sub" style="margin-top:8px">Les favoris ☆ restent sur l’ancien téléphone : enregistre-les d’abord.</p></div><button class="primary wide">Copier ma clé</button>`); $('button', s).onclick = () => copy(invite('PBR.', CFG.token), 'Clé copiée. Garde-la pour toi.'); },
+      move() { const s = sheet(`<h2>Changer de téléphone</h2><div class="card">1. Ici, copie ta clé de secours.<br>2. Envoie-la-toi (note privée), jamais à quelqu’un d’autre.<br>3. Sur le nouveau téléphone, installe l’appli et colle la clé à l’ouverture.<br>4. Efface la note.<p class="sub" style="margin-top:8px">Les favoris restent sur l’ancien téléphone : enregistre-les d’abord.</p></div><button class="primary wide">Copier ma clé</button>`); $('button', s).onclick = () => copy(invite('PBR.', CFG.token), 'Clé copiée. Garde-la pour toi.'); },
       diag() { diagnose(); },
     };
     if (own[d.act]) return own[d.act]();
@@ -2617,22 +2689,24 @@ const DARES = {
   'Action': ['Envoie une photo de ta meilleure grimace.', 'Dessine-moi en moins d’une minute et envoie.', 'Envoie un vocal où tu fredonnes notre chanson.', 'Écris-moi un petit mot de trois lignes.', 'Photographie ce que tu vois, là, maintenant.', 'Envoie un GIF qui résume ta journée.', 'Envoie-moi trois emojis qui me décrivent.', 'Prépare un cadeau du mois pour moi.'],
 };
 
+// les cartes gardent leur valeur d’origine (parties en cours), seul le dessin change
+const CARDS = { '🐻': 'cat', '🌷': 'flower-2', '🍓': 'cherry', '🌙': 'moon', '🎈': 'gift', '🧸': 'star', '🍰': 'cake', '💌': 'mail' };
 // Jeux tour par tour : un seul état partagé
 const TURNS = {
   p4: {
-    name: 'Puissance 4', emo: '🔴', help: 'Aligne quatre pions.',
+    name: 'Puissance 4', emo: 'circle-dot', help: 'Aligne quatre pions.',
     init: () => ({ b: '.'.repeat(42) }),
     view: (s, my) => board(7, [...s.b].map((c, i) => cell(i, `Colonne ${i % 7 + 1}`, pawn(c), '', !my)).join('')),
     play(s, v) { let i = v % 7 + 35; while (i >= 0 && s.b[i] !== '.') i -= 7; if (i < 0) return null; s.b = s.b.slice(0, i) + meR() + s.b.slice(i + 1); s.win = winner(s.b, 7, 4); s.turn = him(); return s; },
   },
   five: {
-    name: 'Cinq à la suite', emo: '⚫', help: 'Aligne cinq pions sur la grille.',
+    name: 'Cinq à la suite', emo: 'grid-3x3', help: 'Aligne cinq pions sur la grille.',
     init: () => ({ b: '.'.repeat(81) }),
     view: (s, my) => board(9, [...s.b].map((c, i) => cell(i, `Case ${i + 1}`, pawn(c), i === s.l ? 'last' : '', !my || c !== '.')).join(''), 'tight'),
     play(s, v) { if (s.b[v] !== '.') return null; s.b = s.b.slice(0, +v) + meR() + s.b.slice(+v + 1); s.l = +v; s.win = winner(s.b, 9, 5); s.turn = him(); return s; },
   },
   rev: {
-    name: 'Réversi', emo: '⚪', help: 'Encadre ses pions pour les retourner. Le plus de pions gagne.',
+    name: 'Réversi', emo: 'disc-3', help: 'Encadre ses pions pour les retourner. Le plus de pions gagne.',
     init: () => { const b = Array(36).fill('.'); b[14] = b[21] = '2'; b[15] = b[20] = '1'; return { b: b.join('') }; },
     view: (s, my) => board(6, [...s.b].map((c, i) => { const ok = my && flips(s.b, i, meR()).length; return cell(i, `Case ${i + 1}`, pawn(c), ok ? 'hint' : '', !ok); }).join('')) + say(`Toi ${count(s.b, meR())} · ${other()} ${count(s.b, him())}`),
     play(s, v) {
@@ -2644,14 +2718,14 @@ const TURNS = {
     },
   },
   boxes: {
-    name: 'Points et carrés', emo: '🔲', help: 'Trace des traits. Fermer un carré te fait rejouer.',
+    name: 'Points et carrés', emo: 'square-dashed', help: 'Trace des traits. Fermer un carré te fait rejouer.',
     init: () => ({ e: {}, own: Array(9).fill(0) }),
     view(s, my) {
       let h = '';
       for (let y = 0; y < 7; y++) for (let x = 0; x < 7; x++) {
         const r = y >> 1, c = x >> 1;
         if (!(y % 2) && !(x % 2)) h += '<i class="dot"></i>';
-        else if (y % 2 && x % 2) { const o = s.own[r * 3 + c]; h += `<i class="sq ${o ? 'o' + o : ''}">${o ? (o === meR() ? 'Toi' : '♥') : ''}</i>`; }
+        else if (y % 2 && x % 2) { const o = s.own[r * 3 + c]; h += `<i class="sq ${o ? 'o' + o : ''}">${o ? (o === meR() ? 'Toi' : icon('heart')) : ''}</i>`; }
         else { const k = y % 2 ? 'v' + (r * 4 + c) : 'h' + (r * 3 + c); h += cell(k, `Trait ${k}`, '', 'edge ' + (y % 2 ? 'v ' : 'h ') + (s.e[k] ? 'o' + s.e[k] : ''), !my || s.e[k]); }
       }
       return `<div class="pbox">${h}</div>` + say(`Toi ${s.own.filter(o => o === meR()).length} · ${other()} ${s.own.filter(o => o === him()).length}`);
@@ -2666,9 +2740,9 @@ const TURNS = {
     },
   },
   mem: {
-    name: 'Memory', emo: '🃏', help: 'Retrouve les paires. Une paire trouvée te fait rejouer.',
+    name: 'Memory', emo: 'layers', help: 'Retrouve les paires. Une paire trouvée te fait rejouer.',
     init: () => ({ c: shuffle([...'🐻🌷🍓🌙🎈🧸🍰💌🐻🌷🍓🌙🎈🧸🍰💌']), m: Array(16).fill(0), f: -1, last: [] }),
-    view: (s, my) => board(4, s.c.map((e, i) => { const up = s.m[i] || s.f === i || s.last.includes(i); return cell(i, `Carte ${i + 1}`, up ? e : '', up ? 'up' : 'back', !my || s.m[i] || s.f === i); }).join(''), 'cards')
+    view: (s, my) => board(4, s.c.map((e, i) => { const up = s.m[i] || s.f === i || s.last.includes(i); return cell(i, `Carte ${i + 1}`, up ? icon(CARDS[e] || 'heart') : '', up ? 'up' : 'back', !my || s.m[i] || s.f === i); }).join(''), 'cards')
       + say(`Paires : toi ${s.m.filter(o => o === meR()).length / 2} · ${other()} ${s.m.filter(o => o === him()).length / 2}`),
     play(s, v) {
       const i = +v; if (s.m[i] || s.f === i) return null;
@@ -2680,12 +2754,12 @@ const TURNS = {
     },
   },
   ship: {
-    name: 'Bataille navale', emo: '🚢', help: 'Trois bateaux cachés chacun (3, 2 et 2 cases). Coule les siens.',
+    name: 'Bataille navale', emo: 'ship', help: 'Trois bateaux cachés chacun (3, 2 et 2 cases). Coule les siens.',
     init: () => ({ ships: { 1: fleet(), 2: fleet() }, shots: { 1: [], 2: [] } }),
     view(s, my) {
       const mine = s.shots[meR()], theirs = s.shots[him()], target = s.ships[him()];
-      return say('Ses eaux : touche une case pour tirer') + board(6, Array.from({ length: 36 }, (_, i) => { const shot = mine.includes(i), hit = shot && target.includes(i); return cell(i, `Tir ${i + 1}`, hit ? '💥' : shot ? '•' : '', 'sea', !my || shot); }).join(''))
-        + say('Tes bateaux') + `<div class="board mini" style="--n:6">${Array.from({ length: 36 }, (_, i) => `<i class="${s.ships[meR()].includes(i) ? 'boat' : ''}">${theirs.includes(i) ? (s.ships[meR()].includes(i) ? '💥' : '•') : ''}</i>`).join('')}</div>`;
+      return say('Ses eaux : touche une case pour tirer') + board(6, Array.from({ length: 36 }, (_, i) => { const shot = mine.includes(i), hit = shot && target.includes(i); return cell(i, `Tir ${i + 1}`, hit ? icon('flame') : shot ? '•' : '', 'sea', !my || shot); }).join(''))
+        + say('Tes bateaux') + `<div class="board mini" style="--n:6">${Array.from({ length: 36 }, (_, i) => `<i class="${s.ships[meR()].includes(i) ? 'boat' : ''}">${theirs.includes(i) ? (s.ships[meR()].includes(i) ? icon('flame') : '•') : ''}</i>`).join('')}</div>`;
     },
     play(s, v) {
       const i = +v; if (s.shots[meR()].includes(i)) return null;
@@ -2695,12 +2769,12 @@ const TURNS = {
     },
   },
   pendu: {
-    name: 'Pendu', emo: '🔤', help: 'Choisis un mot, l’autre le devine lettre par lettre.', secret: true,
+    name: 'Pendu', emo: 'type', help: 'Choisis un mot, l’autre le devine lettre par lettre.', secret: true,
     init: () => ({ w: '', l: '' }),
     view(s, my) {
       if (!s.w) return my ? entry('Ton mot secret (3 à 14 lettres)', 14, 'Faire deviner') : '';
       const errors = [...s.l].filter(c => !s.w.includes(c)).length, guesser = s.by !== meR();
-      return `<div class="word">${[...s.w].map(c => s.l.includes(c) || !guesser || s.win !== undefined ? c : '_').join(' ')}</div>${say('❤️'.repeat(Math.max(0, 7 - errors)) + '🤍'.repeat(Math.min(7, errors)))}`
+      return `<div class="word">${[...s.w].map(c => s.l.includes(c) || !guesser || s.win !== undefined ? c : '_').join(' ')}</div>${say(`<span class="lives">${[...Array(7)].map((_, i) => `<span class="${i < 7 - errors ? 'solid' : ''}">${icon('heart')}</span>`).join('')}</span>`)}`
         + (guesser ? board(7, [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(c => cell(c, c, c, s.l.includes(c) ? (s.w.includes(c) ? 'good' : 'bad') : '', !my || s.l.includes(c))).join(''), 'keys') : '');
     },
     play(s, v) {
@@ -2712,7 +2786,7 @@ const TURNS = {
     },
   },
   mot: {
-    name: 'Mot mystère', emo: '🟩', help: 'Un mot de 5 lettres, six essais. Vert : bien placée. Jaune : ailleurs.', secret: true,
+    name: 'Mot mystère', emo: 'spell-check', help: 'Un mot de 5 lettres, six essais. Vert : bien placée. Jaune : ailleurs.', secret: true,
     init: () => ({ w: '', t: [] }),
     view(s, my) {
       if (!s.w) return my ? entry('Ton mot secret de 5 lettres', 5, 'Faire deviner') : '';
@@ -2729,7 +2803,7 @@ const TURNS = {
     },
   },
   nombre: {
-    name: 'Le juste nombre', emo: '🔢', help: 'Choisis un nombre de 1 à 100, l’autre le trouve.', secret: true,
+    name: 'Le juste nombre', emo: 'hash', help: 'Choisis un nombre de 1 à 100, l’autre le trouve.', secret: true,
     init: () => ({ n: 0, t: [] }),
     view: (s, my) => !s.n ? (my ? entry('Ton nombre (1 à 100)', 3, 'Faire deviner') : '')
       : s.t.map(g => say(`<b>${g}</b> : ${g === s.n ? 'trouvé !' : g < s.n ? 'plus grand' : 'plus petit'}`)).join('') + say(`${s.t.length} essai${s.t.length > 1 ? 's' : ''} sur 7`) + (s.by === meR() ? say('Ton nombre : ' + s.n) : my ? entry('Ton essai', 3, 'Essayer') : ''),
@@ -2742,10 +2816,10 @@ const TURNS = {
     },
   },
   rebus: {
-    name: 'Rébus emoji', emo: '🎬', help: 'Fais deviner un film, un lieu ou un souvenir avec des emojis.', secret: true,
+    name: 'Rébus emoji', emo: 'clapperboard', help: 'Fais deviner un film, un lieu ou un souvenir avec des emojis.', secret: true,
     init: () => ({ q: '', a: '', t: [] }),
     view: (s, my) => !s.q ? (my ? `<input type="text" id="gq2" maxlength="40" placeholder="Tes emojis" style="margin-bottom:8px">${entry('La réponse', 30, 'Faire deviner')}` : '')
-      : `<div class="word">${esc(s.q)}</div>` + s.t.map(g => say('✗ ' + esc(g))).join('') + (s.win !== undefined || s.by === meR() ? say('Réponse : ' + esc(s.a)) : my ? say(`${3 - s.t.length} essai${s.t.length < 2 ? 's' : ''}`) + entry('Ta réponse', 30, 'Proposer') : ''),
+      : `<div class="word">${esc(s.q)}</div>` + s.t.map(g => say('× ' + esc(g))).join('') + (s.win !== undefined || s.by === meR() ? say('Réponse : ' + esc(s.a)) : my ? say(`${3 - s.t.length} essai${s.t.length < 2 ? 's' : ''}`) + entry('Ta réponse', 30, 'Proposer') : ''),
     play(s) {
       const a = typed();
       if (!s.q) { const q = ($('#gq2')?.value || '').trim(); if (!q || !norm(a)) return toast('Des emojis et une réponse'), null; Object.assign(s, { q, a, by: meR(), turn: him() }); return s; }
@@ -2755,7 +2829,7 @@ const TURNS = {
     },
   },
   dare: {
-    name: 'Action ou vérité', emo: '🎲', help: 'Chacun son tour : une question ou un petit défi.',
+    name: 'Action ou vérité', emo: 'dices', help: 'Chacun son tour : une question ou un petit défi.',
     init: () => ({ p: '', k: '' }),
     view: (s, my) => s.p ? `<div class="card note"><div class="sub">${s.k} pour ${s.turn === meR() ? 'toi' : other()}</div>${esc(s.p)}</div>` + (my ? '<button class="primary wide" data-g="done">C’est fait</button>' : '')
       : my ? `<div class="row">${cell('Vérité', 'Vérité', 'Vérité')}${cell('Action', 'Action', 'Action')}</div>` : '',
@@ -2769,11 +2843,11 @@ const WHO = ['est le plus en retard ?', 'ronfle le plus fort ?', 'cuisine le mie
 const TELE = [['une couleur', ['Bleu', 'Vert', 'Rouge', 'Jaune']], ['un repas', ['Pizza', 'Sushis', 'Raclette', 'Burger']], ['une saison', ['Printemps', 'Été', 'Automne', 'Hiver']], ['une destination', ['Italie', 'Japon', 'Canada', 'Grèce']], ['un animal', ['Chat', 'Chien', 'Panda', 'Loutre']], ['un chiffre', ['1', '3', '7', '9']], ['une soirée', ['Jeux', 'Film', 'Resto', 'Balade']], ['un dessert', ['Glace', 'Crêpe', 'Tiramisu', 'Cookie']]];
 const PFC = { '✊': '✌️', '✋': '✊', '✌️': '✋' };
 const DUOS = {
-  pfc: { name: 'Pierre feuille ciseaux', emo: '✊', help: 'Choisissez chacun de votre côté.', q: () => 'Ton coup', opts: () => Object.keys(PFC), won: (a, b) => PFC[a] === b, score: true },
-  dice: { name: 'Duel de dés', emo: '🎯', help: 'Lancez chacun deux dés, le plus gros total gagne.', q: () => 'À vos dés', opts: () => ['Lancer'], pick: () => { const a = 1 + rnd(6), b = 1 + rnd(6); return `${'⚀⚁⚂⚃⚄⚅'[a - 1]}${'⚀⚁⚂⚃⚄⚅'[b - 1]} ${a + b}`; }, won: (a, b) => +a.split(' ')[1] > +b.split(' ')[1], score: true },
-  prefer: { name: 'Tu préfères ?', emo: '🤔', help: 'Même choix, même longueur d’onde.', q: () => 'Tu préfères…', opts: i => PREFER[i % PREFER.length], match: true },
-  who: { name: 'Qui de nous deux ?', emo: '👀', help: 'Votez : qui de vous deux ?', q: i => 'Qui ' + WHO[i % WHO.length], opts: () => ['1', '2'], label: v => +v === meR() ? 'Moi' : other(), match: true },
-  tele: { name: 'Télépathie', emo: '🔮', help: 'Choisissez la même chose sans vous concerter.', q: i => 'Pensez à ' + TELE[i % TELE.length][0], opts: i => TELE[i % TELE.length][1], match: true },
+  pfc: { name: 'Pierre feuille ciseaux', emo: 'hand', help: 'Choisissez chacun de votre côté.', q: () => 'Ton coup', opts: () => Object.keys(PFC), label: v => ({ '✊': 'Pierre', '✋': 'Feuille', '✌️': 'Ciseaux' })[v] || esc(v), won: (a, b) => PFC[a] === b, score: true },
+  dice: { name: 'Duel de dés', label: v => esc(v).replace(/^(.)(.) /u, (m, a, b) => `${'⚀⚁⚂⚃⚄⚅'.indexOf(a) + 1} + ${'⚀⚁⚂⚃⚄⚅'.indexOf(b) + 1} = `), emo: 'target', help: 'Lancez chacun deux dés, le plus gros total gagne.', q: () => 'À vos dés', opts: () => ['Lancer'], pick: () => { const a = 1 + rnd(6), b = 1 + rnd(6); return `${'⚀⚁⚂⚃⚄⚅'[a - 1]}${'⚀⚁⚂⚃⚄⚅'[b - 1]} ${a + b}`; }, won: (a, b) => +a.split(' ')[1] > +b.split(' ')[1], score: true },
+  prefer: { name: 'Tu préfères ?', emo: 'circle-help', help: 'Même choix, même longueur d’onde.', q: () => 'Tu préfères…', opts: i => PREFER[i % PREFER.length], match: true },
+  who: { name: 'Qui de nous deux ?', emo: 'eye', help: 'Votez : qui de vous deux ?', q: i => 'Qui ' + WHO[i % WHO.length], opts: () => ['1', '2'], label: v => +v === meR() ? 'Moi' : other(), match: true },
+  tele: { name: 'Télépathie', emo: 'wand-sparkles', help: 'Choisissez la même chose sans vous concerter.', q: i => 'Pensez à ' + TELE[i % TELE.length][0], opts: i => TELE[i % TELE.length][1], match: true },
 };
 
 function duoView(g, mine, theirs) {
@@ -2783,7 +2857,7 @@ function duoView(g, mine, theirs) {
   if (k > 0) {
     const a = at(m), b = at(t);
     if (a !== undefined && a !== null && b !== undefined && b !== null) {
-      const res = g.match ? (a === b ? 'Même réponse ! 💞' : 'Pas d’accord cette fois') : g.won(a, b) ? 'Tu gagnes 🎉' : g.won(b, a) ? `${other()} gagne` : 'Égalité';
+      const res = g.match ? (a === b ? 'Même réponse !' : 'Pas d’accord cette fois') : g.won(a, b) ? 'Tu gagnes !' : g.won(b, a) ? `${other()} gagne` : 'Égalité';
       h += `<div class="card gift"><div class="sub">Manche précédente</div><p>Toi : <b>${lab(a)}</b><br>${other()} : <b>${lab(b)}</b></p><p>${res}</p>${g.score ? `<div class="sub">Victoires : toi ${m.w + (m.i === k && g.won(a, b) ? 1 : 0)} · ${other()} ${t.w + (t.i === k && g.won(b, a) ? 1 : 0)}</div>` : ''}</div>`;
     }
   }
@@ -2801,7 +2875,7 @@ function duoPlay(g, mine, theirs, v) {
 }
 
 // ---------- Écrans ----------
-const ttt = { name: 'Morpion', emo: '❌', help: 'Aligne trois symboles.',
+const ttt = { name: 'Morpion', emo: 'x', help: 'Aligne trois symboles.',
   init: () => ({ b: '.........' }),
   view: (s, my) => board(3, [...s.b].map((c, i) => cell(i, `Case ${i + 1}`, c === '.' ? '' : c, '', !my || c !== '.')).join('')),
   play(s, v) { if (s.b[v] !== '.') return null; s.b = s.b.slice(0, +v) + (meR() === 1 ? 'X' : 'O') + s.b.slice(+v + 1); s.turn = him(); return s; },
@@ -2815,7 +2889,7 @@ let current = 'p4';
 
 SCREENS.games = app => {
   if (!S) return SCREENS.home(app);
-  const row = (id, g, status) => `<button class="tile game" data-game="${id}"><b>${g.emo}</b><span>${g.name}</span><small data-st="${id}">${status || ''}</small></button>`;
+  const row = (id, g, status) => `<button class="tile game" data-game="${id}"><b>${icon(g.emo)}</b><span>${g.name}</span><small data-st="${id}">${status || ''}</small></button>`;
   app.innerHTML = head('Mini-jeux', 'À deux, effacés après 24 h', true)
     + `<div class="card"><h2>Chacun son tour</h2><div class="grid">${Object.entries(ALL_TURNS).map(([k, g]) => row(k, g)).join('')}</div></div>`
     + `<div class="card"><h2>En même temps</h2><div class="grid">${Object.entries(DUOS).map(([k, g]) => row(k, g)).join('')}</div></div>`;
@@ -2847,7 +2921,7 @@ SCREENS.game = app => {
     if (duo) { $('#play').innerHTML = duoView(g, data[0], data[1]) + (data[0] || data[1] ? '<button class="wide ghost" data-x="reset">Remettre à zéro</button>' : ''); return; }
     const same = JSON.stringify(data[0] || null) === JSON.stringify(shown);
     const s = shown = data[0] || fresh(), win = outcome(id, s), over = win !== undefined, my = !over && s.turn === meR();
-    const text = over ? (win === 0 ? 'Égalité' : win === meR() ? 'Tu as gagné 🎉' : `${other()} a gagné`) : my ? 'À toi de jouer' : 'Au tour ' + (S.partner ? 'de ' + other() : 'de l’autre');
+    const text = over ? (win === 0 ? 'Égalité' : win === meR() ? 'Tu as gagné !' : `${other()} a gagné`) : my ? 'À toi de jouer' : 'Au tour ' + (S.partner ? 'de ' + other() : 'de l’autre');
     const sc = s.sc || [0, 0];
     $('#play').innerHTML = `<p class="turn ${my ? 'me' : ''}">${text}</p>${g.view(s, my)}${sc[0] + sc[1] ? say(`Score : toi ${sc[meR() - 1]} · ${other()} ${sc[him() - 1]}`) : ''}${over ? '<button class="primary wide" data-x="new">Rejouer</button>' : data[0] ? '<button class="wide ghost" data-x="new">Recommencer</button>' : ''}`;
     if (same || !data[0]) restore();
@@ -2879,5 +2953,131 @@ SCREENS.game = app => {
     busy = false;
   };
 };
+
+// ---------- Refonte visuelle : apparence et animations seulement ----------
+const calm = () => !SET.anim || matchMedia('(prefers-reduced-motion:reduce)').matches;
+// les scènes plein écran sont coupées pendant les tests automatiques (sauf PB_FX)
+const scenes = () => !calm() && !(navigator.webdriver && !window.PB_FX);
+const pause = ms => new Promise(r => setTimeout(r, calm() ? 0 : ms));
+const STILL = { x: 0, y: 0, r: 0, sx: 1, sy: 1, o: 1 };
+const pose = p => ({ transform: `translate(${p.x}px,${p.y}px) rotate(${p.r}deg) scale(${p.sx},${p.sy})`, opacity: Math.max(0, Math.min(1, p.o)) });
+function play(el, frames, opt) {
+  if (!el || !el.animate) return Promise.resolve();
+  const a = el.animate(frames, Object.assign({ fill: 'forwards' }, calm() ? { duration: 1 } : opt));
+  return a.finished.catch(() => { });
+}
+// ressort amorti calculé en images clés : même rendu sur iPhone et Android
+function spring(el, from, to, ms = 900, z = .52, w = 13) {
+  const a = { ...STILL, ...from }, b = { ...STILL, ...to }, n = 40, wd = w * Math.sqrt(1 - z * z);
+  return play(el, [...Array(n + 1)].map((_, i) => {
+    const t = i / n * ms / 1000, p = i === n ? 1 : 1 - Math.exp(-z * w * t) * (Math.cos(wd * t) + z * w / wd * Math.sin(wd * t)), m = {};
+    for (const k in STILL) m[k] = a[k] + (b[k] - a[k]) * p;
+    return pose(m);
+  }), { duration: ms, easing: 'linear' });
+}
+
+document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="gb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6b7a0"/><stop offset=".55" stop-color="#e8928a"/><stop offset="1" stop-color="#cb6c79"/></linearGradient>
+<linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffcdb6"/><stop offset="1" stop-color="#e58b87"/></linearGradient>
+<linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#f1d6b8"/></linearGradient>
+<radialGradient id="gw"><stop offset="0" stop-color="#fff6d8"/><stop offset=".4" stop-color="#ffd08a" stop-opacity=".75"/><stop offset="1" stop-color="#ffb37a" stop-opacity="0"/></radialGradient>
+<radialGradient id="gs"><stop offset="0" stop-color="#6d2c2c" stop-opacity=".34"/><stop offset="1" stop-color="#6d2c2c" stop-opacity="0"/></radialGradient></defs></svg>`);
+
+function boxSVG() {
+  const o = (x, y) => `style="transform-origin:${x}px ${y}px"`;
+  return `<svg viewBox="0 0 240 240" aria-hidden="true"><ellipse cx="120" cy="214" rx="96" ry="13" fill="url(#gs)"/>
+<g class="all" ${o(120, 208)}><rect x="52" y="104" width="136" height="20" rx="8" fill="#8f3f52"/>
+<g class="glow" opacity="0" ${o(120, 104)}><ellipse cx="120" cy="104" rx="118" ry="96" fill="url(#gw)"/></g>
+<path d="M48 114h144v70q0 24-24 24H72q-24 0-24-24z" fill="url(#gb)"/><path d="M58 122v60q0 12 9 17" stroke="#fff" stroke-opacity=".38" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="108" y="114" width="24" height="94" fill="url(#gr)"/>
+<g class="lid" ${o(60, 106)}><rect x="38" y="90" width="164" height="32" rx="12" fill="url(#gl)"/><path d="M48 97h52" stroke="#fff" stroke-opacity=".55" stroke-width="4" stroke-linecap="round"/><rect x="108" y="90" width="24" height="32" fill="url(#gr)"/>
+<g class="tl" ${o(118, 90)}><path d="M116 90q-8 20-30 30l4-11-12-1q22-6 30-22z" fill="url(#gr)"/></g>
+<g class="tr" ${o(122, 90)}><path d="M124 90q8 20 30 30l-4-11 12-1q-22-6-30-22z" fill="url(#gr)"/></g>
+<g class="ll" ${o(118, 88)}><path d="M118 89C96 52 62 56 66 76c3 17 34 18 52 13z" fill="url(#gr)"/><path d="M108 84C95 70 80 68 78 76c-1 8 14 11 30 8z" fill="#dfae94"/></g>
+<g class="lr" ${o(122, 88)}><path d="M122 89c22-37 56-33 52-13-3 17-34 18-52 13z" fill="url(#gr)"/><path d="M132 84c13-14 28-16 30-8 1 8-14 11-30 8z" fill="#dfae94"/></g>
+<rect class="knot" x="108" y="78" width="24" height="19" rx="8" fill="url(#gr)" ${o(120, 88)}/></g></g></svg>`;
+}
+const LOOSE = { tl: { y: 34, r: 24, o: 0 }, tr: { y: 34, r: -24, o: 0 }, ll: { r: -38, sx: .08, sy: .3, o: 0 }, lr: { r: 38, sx: .08, sy: .3, o: 0 }, knot: { sx: .01, sy: .01, o: 0 } };
+const LID = { x: -44, y: -58, r: -28 };
+const part = (el, c) => el.querySelector('.' + c);
+const ribbon = (el, tie) => Promise.all(Object.entries(LOOSE).map(([c, v], i) => pause(i * 60).then(() => spring(part(el, c), tie ? v : {}, tie ? {} : v, 520, tie ? .5 : .8, 16))));
+async function openBox(el) {
+  if (!el || calm()) return;
+  el.style.animation = 'none';
+  await spring(part(el, 'all'), { sx: 1.08, sy: .9 }, {}, 380, .4, 18);
+  ribbon(el, false); await pause(560);
+  spring(part(el, 'lid'), {}, LID, 1000, .42, 12); spring(part(el, 'all'), { sx: .94, sy: 1.08 }, {}, 650, .35, 16);
+  await play(part(el, 'glow'), [{ opacity: 0, transform: 'scale(.2)' }, { opacity: 1, transform: 'scale(1.15)', offset: .6 }, { opacity: .85, transform: 'scale(1)' }], { duration: 850, easing: 'ease-out' });
+}
+function unfold() {
+  const n = $('#app .card.gift .note'); if (!n || calm()) return;
+  n.closest('.card').classList.add('unfold');
+}
+
+// envoi : la lettre entre dans la boîte, le ruban se noue, la boîte s'envole (l'envoi est déjà parti)
+const LETTER = '<svg class="letter" viewBox="0 0 150 104"><rect x="2" y="2" width="146" height="100" rx="14" fill="#fffaf3" stroke="#e7c3ad" stroke-width="2"/><path d="M6 10l69 52 69-52" fill="none" stroke="#e7c3ad" stroke-width="3" stroke-linejoin="round"/><path d="M75 74c-14-9-19-15-15-21 3-5 11-5 15 2 4-7 12-7 15-2 4 6-1 12-15 21z" fill="#b8566a"/></svg>';
+async function flight() {
+  if (!scenes() || $('#flight')) return;
+  document.body.insertAdjacentHTML('beforeend', `<div id="flight"><div class="box">${boxSVG()}</div>${LETTER}</div>`);
+  const f = $('#flight'), box = $('.box', f), letter = $('.letter', f);
+  for (const c in LOOSE) play(part(box, c), [pose({ ...STILL, ...LOOSE[c] }), pose({ ...STILL, ...LOOSE[c] })], { duration: 1 });
+  play(part(box, 'lid'), [pose({ ...STILL, ...LID }), pose({ ...STILL, ...LID })], { duration: 1 });
+  await spring(box, { sx: .3, sy: .3, o: 0 }, {}, 450, .6, 16);
+  await play(letter, [{ transform: 'translate(0,190px) rotate(8deg)', opacity: 0 }, { transform: 'translate(0,-90px) rotate(-8deg)', opacity: 1, offset: .5 }, { transform: 'translate(0,20px) scale(.5)', opacity: 0 }], { duration: 850, easing: 'ease-in-out' });
+  await spring(part(box, 'lid'), LID, {}, 450, .6, 18);
+  ribbon(box, true); await pause(560);
+  await play(box, [{ transform: 'none' }, { transform: 'translateY(16px) scale(1.07,.9)', offset: .25 }, { transform: 'translate(90px,-90vh) rotate(18deg) scale(.5)', opacity: 0 }], { duration: 750, easing: 'cubic-bezier(.4,0,.8,.4)' });
+  f.remove();
+}
+// réception : la boîte tombe, rebondit, frémit jusqu'à ce qu'on la touche
+function arrival() {
+  if (!scenes() || $('#arrive') || $('#sheet.show')) return;
+  document.body.insertAdjacentHTML('beforeend', `<button id="arrive" aria-label="Ouvrir"><div class="box">${boxSVG()}</div><b>Un cadeau vient d’arriver</b><span class="sub">Touche-le pour l’ouvrir</span></button>`);
+  const a = $('#arrive'), box = $('.box', a);
+  play(box, [{ transform: 'translateY(-70vh) rotate(-8deg)' }, { transform: 'translateY(0) rotate(0) scale(1)', offset: .55 }, { transform: 'scale(1.12,.84)', offset: .62 }, { transform: 'translateY(-30px) scale(.96,1.05)', offset: .76 }, { transform: 'scale(1.06,.93)', offset: .89 }, { transform: 'none' }], { duration: 1150, easing: 'ease-in' })
+    .then(() => box.animate([{ transform: 'rotate(0)', offset: 0 }, { transform: 'rotate(0)', offset: .6 }, { transform: 'rotate(-4deg)', offset: .68 }, { transform: 'rotate(3deg)', offset: .76 }, { transform: 'rotate(-2deg)', offset: .84 }, { transform: 'rotate(0)' }], { duration: 1800, iterations: Infinity }));
+  a.onclick = async () => { a.onclick = null; await openBox(box); a.style.opacity = 0; await pause(400); a.remove(); };
+}
+
+const homeBefore = SCREENS.home;
+SCREENS.home = app => {
+  homeBefore(app);
+  if (!S) return;
+  const l = S.latest; if (!l) return;
+  const card = $('[data-react]', app)?.closest('.card'), pic = card && $('img.media', card);
+  if (pic && !l.surprise) {
+    if (SET.evaporated === l.id) pic.remove();
+    else {
+      const p = document.createElement('div');
+      p.className = 'polaroid' + (SET.developed !== l.id && !calm() ? ' develop' : '');
+      pic.replaceWith(p); p.append(pic);
+      SET.developed = l.id; save();
+      // la photo quitte l'accueil ; elle reste dans Souvenirs jusqu'à 24 h
+      p.onclick = async () => { p.onclick = null; p.classList.add('evaporate'); await pause(880); p.remove(); SET.evaporated = l.id; save(); };
+    }
+  }
+  if (SET.arrived !== l.id && !$('#sheet.show')) { SET.arrived = l.id; save(); arrival(); }
+};
+
+// calendrier des mots : une case par jour, on écrit dans celle qu'on touche
+const monthBefore = SCREENS.month;
+SCREENS.month = async (app, offset = 0) => {
+  await monthBefore(app, offset);
+  const words = $('#words', app), areas = words ? [...words.querySelectorAll('textarea')] : [];
+  if (!areas.length) return;
+  const cal = document.createElement('div'); cal.className = 'cal';
+  cal.innerHTML = areas.map((_, i) => `<button data-case="${i}" aria-label="Jour ${i + 1}">${i + 1}</button>`).join('');
+  areas[0].previousElementSibling.before(cal);
+  const cells = [...cal.children];
+  const marks = () => areas.forEach((t, i) => { cells[i].classList.toggle('filled', !!t.value.trim()); cells[i].classList.toggle('locked', t.disabled); });
+  const pick = n => areas.forEach((t, i) => { t.hidden = t.previousElementSibling.hidden = i !== n; cells[i].classList.toggle('sel', i === n); });
+  cal.onclick = e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); pick(+b.dataset.case); };
+  words.addEventListener('input', marks);
+  app.addEventListener('click', () => setTimeout(marks, 50));
+  marks();
+  pick(Math.max(0, areas.findIndex(t => !t.disabled && !t.value.trim())));
+};
+
+const renderBefore = render;
+render = (animate, arg) => { document.documentElement.classList.toggle('painting', page === 'studio'); renderBefore(animate, arg); };
 
 start();</script></body></html>
