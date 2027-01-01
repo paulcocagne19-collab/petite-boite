@@ -145,6 +145,26 @@ body:has(#app.paint) #undo{bottom:auto;top:calc(env(safe-area-inset-top) + 62px)
 .emojis{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:4px;margin-top:10px;max-height:46vh;overflow:auto}
 .emojis button{min-height:46px;padding:0;font-size:26px;background:none}
 .klipy{margin:0 0 8px;position:relative}.klipy img{margin:0 auto}.klipy figcaption,.powered{font-size:11px;text-align:right;color:var(--muted)}.powered{text-align:center}
+.center{text-align:center}
+.turn{text-align:center;font-weight:800;margin:4px 0 12px}.turn.me{color:var(--accent)}
+.board{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:6px;max-width:340px;margin:0 auto 10px}
+.board button{aspect-ratio:1;min-width:0;min-height:0;padding:0;font-size:26px;border-radius:12px;opacity:1}
+.board button:disabled{opacity:1;color:var(--ink)}
+.board.tight{gap:3px}.board.tight button{border-radius:6px}.board button.last{outline:2px solid var(--accent)}
+.board button.hint{outline:2px dashed var(--accent)}
+.board button.back{background:var(--accent)}
+.disc{display:block;width:74%;height:74%;margin:auto;border-radius:50%}.d1{background:var(--accent)}.d2{background:var(--ink)}
+.board.keys{gap:4px}.board.keys button{font-size:17px;aspect-ratio:auto;min-height:44px}
+.board button.good,.letters .good{background:#5f9e6e;color:#fff}.board button.bad,.letters .bad{background:var(--soft);color:var(--muted)}.letters .near{background:#d6a63c;color:#fff}
+.board.mini{max-width:180px;gap:2px}.board.mini i{aspect-ratio:1;background:var(--card);border-radius:4px;font-style:normal;text-align:center;font-size:14px;line-height:28px;overflow:hidden}.board.mini i.boat{background:var(--muted)}
+.word{font-size:28px;font-weight:800;text-align:center;margin:10px 0;overflow-wrap:anywhere}
+.letters{display:flex;justify-content:center;gap:6px;margin-bottom:6px}.letters i{width:44px;height:44px;line-height:44px;text-align:center;font-style:normal;font-weight:800;font-size:22px;border-radius:10px}
+.pbox{display:grid;grid-template-columns:14px 1fr 14px 1fr 14px 1fr 14px;grid-template-rows:14px 72px 14px 72px 14px 72px 14px;max-width:300px;margin:0 auto 10px}
+.pbox .dot{background:var(--ink);border-radius:50%}.pbox .sq{display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800}
+.pbox button.edge{min-height:0;min-width:0;padding:0;border-radius:5px;background:var(--soft);position:relative;opacity:1}.pbox button.edge::after{content:'';position:absolute;inset:-12px 0}.pbox button.edge.v::after{inset:0 -12px}
+.pbox .o1{background:var(--accent);color:#fff}.pbox .o2{background:var(--ink);color:var(--bg)}.pbox button.edge.o1{background:var(--accent)}.pbox button.edge.o2{background:var(--ink)}
+.tile.game{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:92px}.tile.game b{font-size:28px}.tile.game small{color:var(--accent);min-height:16px}
+button.choice{min-height:56px;font-size:18px}
 </style></head><body><main id="app"></main><nav id="tabs"></nav><div id="fx"></div><div id="toast"></div><div id="sheet"></div><div id="lock"></div><script>// Version web (écran d'accueil iPhone) : les réglages et la clé restent dans ce téléphone.
 (() => {
   const K = 'petiteboite';
@@ -1225,7 +1245,7 @@ async function refresh(force) {
       }
       if (!first && before && S.latest && (!before.latest || S.latest.id !== before.latest.id)) toast('Tu as reçu quelque chose');
       const typing = /INPUT|TEXTAREA/.test(document.activeElement.tagName);
-      if (['home', 'us', 'history'].includes(page) && !typing && !$('.box.open') && (page !== 'history' || newInbox || force)) render(first);
+      if (['home', 'us', 'history', 'games', 'game'].includes(page) && !typing && !$('.box.open') && (page !== 'history' || newInbox || force)) render(first);
       inboxSig = inbox;
       post('changed', {});
     }
@@ -1890,7 +1910,7 @@ SCREENS.welcome = app => {
 };
 
 // ---------- Version 12 ----------
-const VERSION = 12;
+const VERSION = 13;
 const store = {
   get(k, d) { try { const v = JSON.parse(localStorage.getItem('pb_' + k)); return v === null ? d : v; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('pb_' + k, JSON.stringify(v)); return true; } catch (e) { return false; } },
@@ -2170,7 +2190,10 @@ async function voiceSheet() {
       };
       rec.start(); b.textContent = 'Arrêter'; timer = setTimeout(stop, 30000);
       new MutationObserver((_, o) => { if (!b.isConnected) { o.disconnect(); stop(); } }).observe($('#sheet'), { childList: true });
-    } catch (x) { rec = null; toast('Micro indisponible ici. Autorise-le, ou utilise la page web.'); }
+    } catch (x) {
+      rec = null; stream?.getTracks().forEach(t => t.stop());
+      toast(x.name === 'NotAllowedError' ? 'Micro refusé : autorise-le dans les réglages du téléphone' : x.name === 'NotReadableError' ? 'Micro occupé ou bloqué. Ferme les autres applis et réessaie.' : `Micro indisponible (${x.name})`);
+    }
   };
 }
 
@@ -2253,6 +2276,7 @@ SCREENS.us = app => {
   if (!S) return;
   const ms = milestones();
   app.insertAdjacentHTML('beforeend', `
+    <button class="wide card" data-go="games">${icon('sparkles')}Mini-jeux à deux</button>
     ${ms.length ? `<div class="card"><h2>Prochains jalons</h2>${ms.map(([n, d]) => line('calendar-heart', n, d ? `dans ${d} jour${d > 1 ? 's' : ''}` : 'aujourd’hui !', '')).join('')}</div>` : ''}
     <div class="card"><h2>Comptes à rebours</h2><div id="counts"></div><button class="wide" data-x="addcount">Ajouter une date</button></div>
     <div class="card"><h2>Nos envies</h2><div id="wishes"></div><div class="row"><input type="text" id="wish" maxlength="60" placeholder="Une idée de sortie…"><button class="fix primary" data-x="addwish" aria-label="Ajouter">${icon('plus')}</button></div></div>
@@ -2534,5 +2558,326 @@ document.addEventListener('click', e => {
   for (const k of s.querySelectorAll('[data-pick]')) k.onclick = () => send(k.dataset.pick);
   $('#emo', s).oninput = ev => { const x = oneEmoji(ev.target.value); if (x) send(x); };
 });
+
+// ---------- Mini-jeux à deux (effacés 24 h après le dernier coup) ----------
+const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z]/g, '');
+const rnd = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const meR = () => S.role, him = () => 3 - S.role;
+const cell = (v, label, txt, cls, off) => `<button data-g="${v}" aria-label="${label}" class="${cls || ''}" ${off ? 'disabled' : ''}>${txt}</button>`;
+const board = (cols, html, cls) => `<div class="board ${cls || ''}" style="--n:${cols}">${html}</div>`;
+const entry = (ph, max, btn) => `<input type="text" id="gin" maxlength="${max}" placeholder="${ph}" autocomplete="off"><button class="primary wide" data-g="ok" style="margin-top:8px">${btn}</button>`;
+const say = t => `<p class="sub center">${t}</p>`;
+const typed = () => ($('#gin')?.value || '').trim();
+
+// alignement de n pions à partir de la case i
+function aligned(b, w, i, n) {
+  const c = b[i]; if (c === '.') return false;
+  const h = b.length / w, x = i % w, y = i / w | 0;
+  return [[1, 0], [0, 1], [1, 1], [1, -1]].some(([dx, dy]) => {
+    let k = 1;
+    for (const s of [1, -1]) for (let a = x + dx * s, o = y + dy * s; a >= 0 && a < w && o >= 0 && o < h && b[o * w + a] === c; a += dx * s, o += dy * s) k++;
+    return k >= n;
+  });
+}
+const winner = (b, w, n) => { for (let i = 0; i < b.length; i++) if (aligned(b, w, i, n)) return +b[i]; return b.includes('.') ? null : 0; };
+const pawn = c => c === '.' ? '' : `<i class="disc d${c}"></i>`;
+
+// prises au Réversi 6×6
+function flips(b, i, r) {
+  if (b[i] !== '.') return [];
+  const x = i % 6, y = i / 6 | 0, out = [];
+  for (const dx of [-1, 0, 1]) for (const dy of [-1, 0, 1]) {
+    if (!dx && !dy) continue;
+    const line = [];
+    let a = x + dx, o = y + dy;
+    while (a >= 0 && a < 6 && o >= 0 && o < 6 && b[o * 6 + a] === String(3 - r)) { line.push(o * 6 + a); a += dx; o += dy; }
+    if (line.length && a >= 0 && a < 6 && o >= 0 && o < 6 && b[o * 6 + a] === String(r)) out.push(...line);
+  }
+  return out;
+}
+const canPlay = (b, r) => [...b].some((_, i) => flips(b, i, r).length);
+const count = (b, r) => [...b].filter(c => c === String(r)).length;
+
+const boxSides = i => { const x = i % 3, y = i / 3 | 0; return ['h' + (y * 3 + x), 'h' + ((y + 1) * 3 + x), 'v' + (y * 4 + x), 'v' + (y * 4 + x + 1)]; };
+
+function fleet() {
+  const taken = new Set(), ships = [];
+  for (const len of [3, 2, 2]) for (;;) {
+    const flat = rnd(2), x = rnd(flat ? 7 - len : 6), y = rnd(flat ? 6 : 7 - len);
+    const cells = Array.from({ length: len }, (_, k) => (y + (flat ? 0 : k)) * 6 + x + (flat ? k : 0));
+    if (cells.some(c => taken.has(c))) continue;
+    cells.forEach(c => taken.add(c)); ships.push(cells); break;
+  }
+  return ships.flat();
+}
+
+const DARES = {
+  'Vérité': ['Quel est ton souvenir préféré de nous deux ?', 'Qu’est-ce qui t’a fait craquer au début ?', 'Quelle petite habitude à moi adores-tu ?', 'À quoi penses-tu quand je te manque ?', 'Quel voyage rêves-tu de faire avec moi ?', 'Quelle est ta plus grande fierté à mon sujet ?', 'Qu’aimerais-tu qu’on fasse plus souvent ?', 'Quel a été notre fou rire le plus fort ?'],
+  'Action': ['Envoie une photo de ta meilleure grimace.', 'Dessine-moi en moins d’une minute et envoie.', 'Envoie un vocal où tu fredonnes notre chanson.', 'Écris-moi un petit mot de trois lignes.', 'Photographie ce que tu vois, là, maintenant.', 'Envoie un GIF qui résume ta journée.', 'Envoie-moi trois emojis qui me décrivent.', 'Prépare un cadeau du mois pour moi.'],
+};
+
+// Jeux tour par tour : un seul état partagé
+const TURNS = {
+  p4: {
+    name: 'Puissance 4', emo: '🔴', help: 'Aligne quatre pions.',
+    init: () => ({ b: '.'.repeat(42) }),
+    view: (s, my) => board(7, [...s.b].map((c, i) => cell(i, `Colonne ${i % 7 + 1}`, pawn(c), '', !my)).join('')),
+    play(s, v) { let i = v % 7 + 35; while (i >= 0 && s.b[i] !== '.') i -= 7; if (i < 0) return null; s.b = s.b.slice(0, i) + meR() + s.b.slice(i + 1); s.win = winner(s.b, 7, 4); s.turn = him(); return s; },
+  },
+  five: {
+    name: 'Cinq à la suite', emo: '⚫', help: 'Aligne cinq pions sur la grille.',
+    init: () => ({ b: '.'.repeat(81) }),
+    view: (s, my) => board(9, [...s.b].map((c, i) => cell(i, `Case ${i + 1}`, pawn(c), i === s.l ? 'last' : '', !my || c !== '.')).join(''), 'tight'),
+    play(s, v) { if (s.b[v] !== '.') return null; s.b = s.b.slice(0, +v) + meR() + s.b.slice(+v + 1); s.l = +v; s.win = winner(s.b, 9, 5); s.turn = him(); return s; },
+  },
+  rev: {
+    name: 'Réversi', emo: '⚪', help: 'Encadre ses pions pour les retourner. Le plus de pions gagne.',
+    init: () => { const b = Array(36).fill('.'); b[14] = b[21] = '2'; b[15] = b[20] = '1'; return { b: b.join('') }; },
+    view: (s, my) => board(6, [...s.b].map((c, i) => { const ok = my && flips(s.b, i, meR()).length; return cell(i, `Case ${i + 1}`, pawn(c), ok ? 'hint' : '', !ok); }).join('')) + say(`Toi ${count(s.b, meR())} · ${other()} ${count(s.b, him())}`),
+    play(s, v) {
+      const f = flips(s.b, +v, meR()); if (!f.length) return null;
+      const b = [...s.b]; for (const i of [+v, ...f]) b[i] = String(meR()); s.b = b.join('');
+      const his = canPlay(s.b, him()); s.turn = his ? him() : meR();
+      if (!his && !canPlay(s.b, meR())) { const d = count(s.b, 1) - count(s.b, 2); s.win = d > 0 ? 1 : d < 0 ? 2 : 0; }
+      return s;
+    },
+  },
+  boxes: {
+    name: 'Points et carrés', emo: '🔲', help: 'Trace des traits. Fermer un carré te fait rejouer.',
+    init: () => ({ e: {}, own: Array(9).fill(0) }),
+    view(s, my) {
+      let h = '';
+      for (let y = 0; y < 7; y++) for (let x = 0; x < 7; x++) {
+        const r = y >> 1, c = x >> 1;
+        if (!(y % 2) && !(x % 2)) h += '<i class="dot"></i>';
+        else if (y % 2 && x % 2) { const o = s.own[r * 3 + c]; h += `<i class="sq ${o ? 'o' + o : ''}">${o ? (o === meR() ? 'Toi' : '♥') : ''}</i>`; }
+        else { const k = y % 2 ? 'v' + (r * 4 + c) : 'h' + (r * 3 + c); h += cell(k, `Trait ${k}`, '', 'edge ' + (y % 2 ? 'v ' : 'h ') + (s.e[k] ? 'o' + s.e[k] : ''), !my || s.e[k]); }
+      }
+      return `<div class="pbox">${h}</div>` + say(`Toi ${s.own.filter(o => o === meR()).length} · ${other()} ${s.own.filter(o => o === him()).length}`);
+    },
+    play(s, k) {
+      if (s.e[k]) return null;
+      s.e[k] = meR(); let got = 0;
+      s.own.forEach((o, i) => { if (!o && boxSides(i).every(x => s.e[x])) { s.own[i] = meR(); got++; } });
+      if (!got) s.turn = him();
+      if (s.own.every(Boolean)) { const n = s.own.filter(o => o === 1).length; s.win = n > 4 ? 1 : 2; }
+      return s;
+    },
+  },
+  mem: {
+    name: 'Memory', emo: '🃏', help: 'Retrouve les paires. Une paire trouvée te fait rejouer.',
+    init: () => ({ c: shuffle([...'🐻🌷🍓🌙🎈🧸🍰💌🐻🌷🍓🌙🎈🧸🍰💌']), m: Array(16).fill(0), f: -1, last: [] }),
+    view: (s, my) => board(4, s.c.map((e, i) => { const up = s.m[i] || s.f === i || s.last.includes(i); return cell(i, `Carte ${i + 1}`, up ? e : '', up ? 'up' : 'back', !my || s.m[i] || s.f === i); }).join(''), 'cards')
+      + say(`Paires : toi ${s.m.filter(o => o === meR()).length / 2} · ${other()} ${s.m.filter(o => o === him()).length / 2}`),
+    play(s, v) {
+      const i = +v; if (s.m[i] || s.f === i) return null;
+      if (s.f < 0) { s.f = i; s.last = []; return s; }
+      if (s.c[i] === s.c[s.f]) s.m[i] = s.m[s.f] = meR(); else { s.last = [s.f, i]; s.turn = him(); }
+      s.f = -1;
+      if (s.m.every(Boolean)) { const d = s.m.filter(o => o === 1).length - 8; s.win = d > 0 ? 1 : d < 0 ? 2 : 0; }
+      return s;
+    },
+  },
+  ship: {
+    name: 'Bataille navale', emo: '🚢', help: 'Trois bateaux cachés chacun (3, 2 et 2 cases). Coule les siens.',
+    init: () => ({ ships: { 1: fleet(), 2: fleet() }, shots: { 1: [], 2: [] } }),
+    view(s, my) {
+      const mine = s.shots[meR()], theirs = s.shots[him()], target = s.ships[him()];
+      return say('Ses eaux : touche une case pour tirer') + board(6, Array.from({ length: 36 }, (_, i) => { const shot = mine.includes(i), hit = shot && target.includes(i); return cell(i, `Tir ${i + 1}`, hit ? '💥' : shot ? '•' : '', 'sea', !my || shot); }).join(''))
+        + say('Tes bateaux') + `<div class="board mini" style="--n:6">${Array.from({ length: 36 }, (_, i) => `<i class="${s.ships[meR()].includes(i) ? 'boat' : ''}">${theirs.includes(i) ? (s.ships[meR()].includes(i) ? '💥' : '•') : ''}</i>`).join('')}</div>`;
+    },
+    play(s, v) {
+      const i = +v; if (s.shots[meR()].includes(i)) return null;
+      s.shots[meR()].push(i);
+      if (s.ships[him()].every(c => s.shots[meR()].includes(c))) s.win = meR();
+      s.turn = him(); return s;
+    },
+  },
+  pendu: {
+    name: 'Pendu', emo: '🔤', help: 'Choisis un mot, l’autre le devine lettre par lettre.', secret: true,
+    init: () => ({ w: '', l: '' }),
+    view(s, my) {
+      if (!s.w) return my ? entry('Ton mot secret (3 à 14 lettres)', 14, 'Faire deviner') : '';
+      const errors = [...s.l].filter(c => !s.w.includes(c)).length, guesser = s.by !== meR();
+      return `<div class="word">${[...s.w].map(c => s.l.includes(c) || !guesser || s.win !== undefined ? c : '_').join(' ')}</div>${say('❤️'.repeat(Math.max(0, 7 - errors)) + '🤍'.repeat(Math.min(7, errors)))}`
+        + (guesser ? board(7, [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(c => cell(c, c, c, s.l.includes(c) ? (s.w.includes(c) ? 'good' : 'bad') : '', !my || s.l.includes(c))).join(''), 'keys') : '');
+    },
+    play(s, v) {
+      if (!s.w) { const w = norm(typed()); if (w.length < 3) return toast('Au moins 3 lettres'), null; s.w = w; s.by = meR(); s.turn = him(); return s; }
+      if (v.length !== 1 || s.l.includes(v)) return null;
+      s.l += v;
+      if ([...s.w].every(c => s.l.includes(c))) s.win = meR(); else if ([...s.l].filter(c => !s.w.includes(c)).length >= 7) s.win = s.by;
+      return s;
+    },
+  },
+  mot: {
+    name: 'Mot mystère', emo: '🟩', help: 'Un mot de 5 lettres, six essais. Vert : bien placée. Jaune : ailleurs.', secret: true,
+    init: () => ({ w: '', t: [] }),
+    view(s, my) {
+      if (!s.w) return my ? entry('Ton mot secret de 5 lettres', 5, 'Faire deviner') : '';
+      const marks = g => { const left = [...s.w], m = [...g].map((c, i) => c === s.w[i] ? (left[i] = '', 'good') : 'bad'); m.forEach((k, i) => { const j = left.indexOf(g[i]); if (k !== 'good' && j >= 0) { m[i] = 'near'; left[j] = ''; } }); return m; };
+      return s.t.map(g => { const m = marks(g); return `<div class="letters">${[...g].map((c, i) => `<i class="${m[i]}">${c}</i>`).join('')}</div>`; }).join('')
+        + say(`${s.t.length} essai${s.t.length > 1 ? 's' : ''} sur 6`) + (s.by === meR() ? say('Ton mot : ' + s.w) : my ? entry('5 lettres', 5, 'Essayer') : '');
+    },
+    play(s) {
+      const w = norm(typed()); if (w.length !== 5) return toast('Il faut 5 lettres'), null;
+      if (!s.w) { s.w = w; s.by = meR(); s.turn = him(); return s; }
+      s.t.push(w);
+      if (w === s.w) s.win = meR(); else if (s.t.length >= 6) s.win = s.by;
+      return s;
+    },
+  },
+  nombre: {
+    name: 'Le juste nombre', emo: '🔢', help: 'Choisis un nombre de 1 à 100, l’autre le trouve.', secret: true,
+    init: () => ({ n: 0, t: [] }),
+    view: (s, my) => !s.n ? (my ? entry('Ton nombre (1 à 100)', 3, 'Faire deviner') : '')
+      : s.t.map(g => say(`<b>${g}</b> : ${g === s.n ? 'trouvé !' : g < s.n ? 'plus grand' : 'plus petit'}`)).join('') + say(`${s.t.length} essai${s.t.length > 1 ? 's' : ''} sur 7`) + (s.by === meR() ? say('Ton nombre : ' + s.n) : my ? entry('Ton essai', 3, 'Essayer') : ''),
+    play(s) {
+      const n = +typed(); if (!Number.isInteger(n) || n < 1 || n > 100) return toast('Un nombre de 1 à 100'), null;
+      if (!s.n) { s.n = n; s.by = meR(); s.turn = him(); return s; }
+      s.t.push(n);
+      if (n === s.n) s.win = meR(); else if (s.t.length >= 7) s.win = s.by;
+      return s;
+    },
+  },
+  rebus: {
+    name: 'Rébus emoji', emo: '🎬', help: 'Fais deviner un film, un lieu ou un souvenir avec des emojis.', secret: true,
+    init: () => ({ q: '', a: '', t: [] }),
+    view: (s, my) => !s.q ? (my ? `<input type="text" id="gq2" maxlength="40" placeholder="Tes emojis" style="margin-bottom:8px">${entry('La réponse', 30, 'Faire deviner')}` : '')
+      : `<div class="word">${esc(s.q)}</div>` + s.t.map(g => say('✗ ' + esc(g))).join('') + (s.win !== undefined || s.by === meR() ? say('Réponse : ' + esc(s.a)) : my ? say(`${3 - s.t.length} essai${s.t.length < 2 ? 's' : ''}`) + entry('Ta réponse', 30, 'Proposer') : ''),
+    play(s) {
+      const a = typed();
+      if (!s.q) { const q = ($('#gq2')?.value || '').trim(); if (!q || !norm(a)) return toast('Des emojis et une réponse'), null; Object.assign(s, { q, a, by: meR(), turn: him() }); return s; }
+      if (!norm(a)) return null;
+      if (norm(a) === norm(s.a)) s.win = meR(); else { s.t.push(a.slice(0, 30)); if (s.t.length >= 3) s.win = s.by; }
+      return s;
+    },
+  },
+  dare: {
+    name: 'Action ou vérité', emo: '🎲', help: 'Chacun son tour : une question ou un petit défi.',
+    init: () => ({ p: '', k: '' }),
+    view: (s, my) => s.p ? `<div class="card note"><div class="sub">${s.k} pour ${s.turn === meR() ? 'toi' : other()}</div>${esc(s.p)}</div>` + (my ? '<button class="primary wide" data-g="done">C’est fait</button>' : '')
+      : my ? `<div class="row">${cell('Vérité', 'Vérité', 'Vérité')}${cell('Action', 'Action', 'Action')}</div>` : '',
+    play(s, v) { if (v === 'done') return { p: '', k: '', turn: him() }; s.k = v; s.p = DARES[v][rnd(DARES[v].length)]; return s; },
+  },
+};
+
+// Jeux simultanés : chacun choisit en secret, la réponse s'affiche quand les deux ont joué
+const PREFER = [['Mer', 'Montagne'], ['Soirée canapé', 'Sortie en ville'], ['Petit-déj au lit', 'Dîner aux chandelles'], ['Voyager loin', 'Partir souvent'], ['Câlin', 'Bisou'], ['Film', 'Série'], ['Sucré', 'Salé'], ['Été', 'Hiver'], ['Chat', 'Chien'], ['Appartement en ville', 'Maison à la campagne'], ['Lève-tôt', 'Couche-tard'], ['Cuisiner', 'Commander'], ['Surprise', 'Projet préparé'], ['Concert', 'Cinéma'], ['Road trip', 'Hôtel tout compris']];
+const WHO = ['est le plus en retard ?', 'ronfle le plus fort ?', 'cuisine le mieux ?', 'a dit « je t’aime » en premier ?', 'perd le plus ses affaires ?', 'est le plus jaloux ?', 'rit le plus fort ?', 'dort le plus ?', 'dépense le plus ?', 'a toujours raison ?', 'est le plus câlin ?', 'boude le plus longtemps ?', 'ferait le meilleur parent ?', 'choisit toujours le film ?'];
+const TELE = [['une couleur', ['Bleu', 'Vert', 'Rouge', 'Jaune']], ['un repas', ['Pizza', 'Sushis', 'Raclette', 'Burger']], ['une saison', ['Printemps', 'Été', 'Automne', 'Hiver']], ['une destination', ['Italie', 'Japon', 'Canada', 'Grèce']], ['un animal', ['Chat', 'Chien', 'Panda', 'Loutre']], ['un chiffre', ['1', '3', '7', '9']], ['une soirée', ['Jeux', 'Film', 'Resto', 'Balade']], ['un dessert', ['Glace', 'Crêpe', 'Tiramisu', 'Cookie']]];
+const PFC = { '✊': '✌️', '✋': '✊', '✌️': '✋' };
+const DUOS = {
+  pfc: { name: 'Pierre feuille ciseaux', emo: '✊', help: 'Choisissez chacun de votre côté.', q: () => 'Ton coup', opts: () => Object.keys(PFC), won: (a, b) => PFC[a] === b, score: true },
+  dice: { name: 'Duel de dés', emo: '🎯', help: 'Lancez chacun deux dés, le plus gros total gagne.', q: () => 'À vos dés', opts: () => ['Lancer'], pick: () => { const a = 1 + rnd(6), b = 1 + rnd(6); return `${'⚀⚁⚂⚃⚄⚅'[a - 1]}${'⚀⚁⚂⚃⚄⚅'[b - 1]} ${a + b}`; }, won: (a, b) => +a.split(' ')[1] > +b.split(' ')[1], score: true },
+  prefer: { name: 'Tu préfères ?', emo: '🤔', help: 'Même choix, même longueur d’onde.', q: () => 'Tu préfères…', opts: i => PREFER[i % PREFER.length], match: true },
+  who: { name: 'Qui de nous deux ?', emo: '👀', help: 'Votez : qui de vous deux ?', q: i => 'Qui ' + WHO[i % WHO.length], opts: () => ['1', '2'], label: v => +v === meR() ? 'Moi' : other(), match: true },
+  tele: { name: 'Télépathie', emo: '🔮', help: 'Choisissez la même chose sans vous concerter.', q: i => 'Pensez à ' + TELE[i % TELE.length][0], opts: i => TELE[i % TELE.length][1], match: true },
+};
+
+function duoView(g, mine, theirs) {
+  const m = mine || { i: 0, w: 0 }, t = theirs || { i: 0, w: 0 }, k = Math.min(m.i, t.i), can = m.i <= t.i, next = m.i < t.i ? t.i : m.i + 1;
+  const at = s => s.i === k ? s.v : s.p, lab = v => g.label ? g.label(v) : esc(v);
+  let h = '';
+  if (k > 0) {
+    const a = at(m), b = at(t);
+    if (a !== undefined && a !== null && b !== undefined && b !== null) {
+      const res = g.match ? (a === b ? 'Même réponse ! 💞' : 'Pas d’accord cette fois') : g.won(a, b) ? 'Tu gagnes 🎉' : g.won(b, a) ? `${other()} gagne` : 'Égalité';
+      h += `<div class="card gift"><div class="sub">Manche précédente</div><p>Toi : <b>${lab(a)}</b><br>${other()} : <b>${lab(b)}</b></p><p>${res}</p>${g.score ? `<div class="sub">Victoires : toi ${m.w + (m.i === k && g.won(a, b) ? 1 : 0)} · ${other()} ${t.w + (t.i === k && g.won(b, a) ? 1 : 0)}</div>` : ''}</div>`;
+    }
+  }
+  h += can ? `<div class="card"><h2>${g.q(next - 1)}</h2><div class="grid">${g.opts(next - 1).map(o => cell(o, o, lab(o), 'choice')).join('')}</div></div>` : say(`Ton choix est fait (${lab(m.v)}). On attend ${other()}.`);
+  return h;
+}
+function duoPlay(g, mine, theirs, v) {
+  const m = mine || { i: 0, w: 0 }, t = theirs || { i: 0, w: 0 };
+  if (m.i > t.i) return null;
+  const next = m.i < t.i ? t.i : m.i + 1;
+  // la manche terminée compte maintenant dans le score
+  const done = m.i > 0 && m.i === Math.min(m.i, t.i), his = t.i === m.i ? t.v : t.p;
+  const w = m.w + (done && g.score && his != null && g.won(m.v, his) ? 1 : 0);
+  return { i: next, v: g.pick ? g.pick() : v, p: m.i === next - 1 && m.i > 0 ? m.v : null, w };
+}
+
+// ---------- Écrans ----------
+const ttt = { name: 'Morpion', emo: '❌', help: 'Aligne trois symboles.',
+  init: () => ({ b: '.........' }),
+  view: (s, my) => board(3, [...s.b].map((c, i) => cell(i, `Case ${i + 1}`, c === '.' ? '' : c, '', !my || c !== '.')).join('')),
+  play(s, v) { if (s.b[v] !== '.') return null; s.b = s.b.slice(0, +v) + (meR() === 1 ? 'X' : 'O') + s.b.slice(+v + 1); s.turn = him(); return s; },
+};
+const ALL_TURNS = Object.assign({ ttt }, TURNS);
+const keyOf = id => id === 'ttt' ? 'ttt' : 'g_' + id;
+// le morpion peut aussi se jouer depuis « Nous » : le gagnant se lit sur la grille
+const tttWin = b => { const x = winner(b.replace(/X/g, '1').replace(/O/g, '2'), 3, 3); return x === null ? undefined : x; };
+const outcome = (id, s) => id === 'ttt' ? tttWin(s.b) : s.win === null ? undefined : s.win;
+let current = 'p4';
+
+SCREENS.games = app => {
+  if (!S) return SCREENS.home(app);
+  const row = (id, g, status) => `<button class="tile game" data-game="${id}"><b>${g.emo}</b><span>${g.name}</span><small data-st="${id}">${status || ''}</small></button>`;
+  app.innerHTML = head('Mini-jeux', 'À deux, effacés après 24 h', true)
+    + `<div class="card"><h2>Chacun son tour</h2><div class="grid">${Object.entries(ALL_TURNS).map(([k, g]) => row(k, g)).join('')}</div></div>`
+    + `<div class="card"><h2>En même temps</h2><div class="grid">${Object.entries(DUOS).map(([k, g]) => row(k, g)).join('')}</div></div>`;
+  app.onclick = e => { const b = e.target.closest('button'); if (!b) return; if ('back' in b.dataset) return go('us'); if (b.dataset.game) { current = b.dataset.game; go('game'); } };
+  me('pb_get', { p_kind: 'game' }).then(list => {
+    if (page !== 'games') return;
+    const get = k => list.find(x => x.key === k)?.data;
+    for (const el of document.querySelectorAll('[data-st]')) {
+      const id = el.dataset.st;
+      if (DUOS[id]) { const m = get(`g_${id}_${meR()}`), t = get(`g_${id}_${him()}`); if (m || t) el.textContent = (m?.i || 0) < (t?.i || 0) ? 'À toi' : (m?.i || 0) > (t?.i || 0) ? 'En attente' : 'Nouvelle manche'; continue; }
+      const s = get(keyOf(id)); if (s) el.textContent = outcome(id, s) !== undefined ? 'Terminé' : s.turn === meR() ? 'À toi' : 'Son tour';
+    }
+  }).catch(x => toast(x.message));
+};
+
+SCREENS.game = app => {
+  if (!S) return SCREENS.home(app);
+  const id = current, duo = DUOS[id], g = duo || ALL_TURNS[id];
+  if (app.dataset.game !== id || !$('#play', app)) { app.innerHTML = head(g.name, g.help, true) + '<div id="play"></div>'; app.dataset.game = id; }
+  let shown = null, busy = false;
+  const read = async () => { const list = await me('pb_get', { p_kind: 'game' }); const get = k => list.find(x => x.key === k)?.data; return duo ? [get(`g_${id}_${meR()}`), get(`g_${id}_${him()}`)] : [get(keyOf(id))]; };
+  const put = (key, data) => me('pb_put', { p_kind: 'game', p_key: key, p_data: data, p_ttl: 86400 });
+  const fresh = () => Object.assign(g.init(), { turn: meR() });
+  const draw = data => {
+    if (page !== 'game' || current !== id || !$('#play')) return;
+    // un réaffichage ne doit pas effacer ce qui est en train d'être écrit
+    const kept = [...document.querySelectorAll('#play input')].filter(x => x.value).map(x => [x.id, x.value]), focus = document.activeElement.id;
+    const restore = () => { for (const [k, v] of kept) { const x = document.getElementById(k); if (x) x.value = v; } if (kept.length && focus) document.getElementById(focus)?.focus(); };
+    if (duo) { $('#play').innerHTML = duoView(g, data[0], data[1]) + (data[0] || data[1] ? '<button class="wide ghost" data-x="reset">Remettre à zéro</button>' : ''); return; }
+    const same = JSON.stringify(data[0] || null) === JSON.stringify(shown);
+    const s = shown = data[0] || fresh(), win = outcome(id, s), over = win !== undefined, my = !over && s.turn === meR();
+    const text = over ? (win === 0 ? 'Égalité' : win === meR() ? 'Tu as gagné 🎉' : `${other()} a gagné`) : my ? 'À toi de jouer' : 'Au tour ' + (S.partner ? 'de ' + other() : 'de l’autre');
+    const sc = s.sc || [0, 0];
+    $('#play').innerHTML = `<p class="turn ${my ? 'me' : ''}">${text}</p>${g.view(s, my)}${sc[0] + sc[1] ? say(`Score : toi ${sc[meR() - 1]} · ${other()} ${sc[him() - 1]}`) : ''}${over ? '<button class="primary wide" data-x="new">Rejouer</button>' : data[0] ? '<button class="wide ghost" data-x="new">Recommencer</button>' : ''}`;
+    if (same || !data[0]) restore();
+  };
+  read().then(draw).catch(x => toast(x.message));
+  app.onclick = async e => {
+    const b = e.target.closest('button'); if (!b || busy) return;
+    const d = b.dataset;
+    if ('back' in d) return go('games');
+    if (d.x === undefined && d.g === undefined) return;
+    busy = true;
+    try {
+      const now = await read();
+      if (duo) {
+        if (d.x === 'reset') { await put(`g_${id}_1`, null); await put(`g_${id}_2`, null); }
+        else { const next = duoPlay(g, now[0], now[1], d.g); if (next) { buzz(15); await put(`g_${id}_${meR()}`, next); } }
+      } else if (d.x === 'new') {
+        const old = now[0], win = old && outcome(id, old), sc = [...(old?.sc || [0, 0])];
+        if (win) sc[win - 1]++;
+        await put(keyOf(id), Object.assign(fresh(), { sc }));
+      } else {
+        const s = now[0] || fresh();
+        // l'autre a joué entre-temps : on réaffiche au lieu d'écraser
+        if (now[0] && JSON.stringify(now[0]) !== JSON.stringify(shown)) { draw(now); toast('La partie a avancé'); }
+        else if (s.turn === meR() && outcome(id, s) === undefined) { const next = g.play(JSON.parse(JSON.stringify(s)), d.g); if (next) { buzz(15); await put(keyOf(id), next); document.activeElement.blur(); } }
+      }
+      draw(await read());
+    } catch (x) { toast(x.message); }
+    busy = false;
+  };
+};
 
 start();</script></body></html>
