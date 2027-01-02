@@ -2006,7 +2006,7 @@ SCREENS.welcome = app => {
 };
 
 // ---------- Version 12 ----------
-const VERSION = 15;
+const VERSION = 16;
 const store = {
   get(k, d) { try { const v = JSON.parse(localStorage.getItem('pb_' + k)); return v === null ? d : v; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('pb_' + k, JSON.stringify(v)); return true; } catch (e) { return false; } },
@@ -2666,7 +2666,8 @@ document.addEventListener('click', e => {
   $('#emo', s).oninput = ev => { const x = oneEmoji(ev.target.value); if (x) send(x); };
 });
 
-// ---------- Mini-jeux à deux (effacés 24 h après le dernier coup) ----------
+// ---------- Mini-jeux à deux (parties effacées 24 h après le dernier coup, scores gardés) ----------
+// Les secrets et le premier joueur sont gérés par le serveur (pb_game, v16_jeux.sql).
 const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z]/g, '');
 const rnd = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -2676,6 +2677,24 @@ const board = (cols, html, cls) => `<div class="board ${cls || ''}" style="--n:$
 const entry = (ph, max, btn) => `<input type="text" id="gin" maxlength="${max}" placeholder="${ph}" autocomplete="off"><button class="primary wide" data-g="ok" style="margin-top:8px">${btn}</button>`;
 const say = t => `<p class="sub center">${t}</p>`;
 const typed = () => ($('#gin')?.value || '').trim();
+const myName = () => esc(S.name || 'Toi');
+
+// ne change que ce qui a bougé : les champs en cours de saisie et les animations ne sautent pas
+function patch(a, b) {
+  const want = [...b.childNodes];
+  want.forEach((n, i) => {
+    const o = a.childNodes[i];
+    if (!o) return a.append(n);
+    if (o.id && o.id !== n.id && want.slice(i + 1).some(x => x.id === o.id)) return a.insertBefore(n, o);
+    if (o.nodeName !== n.nodeName || (o.id || '') !== (n.id || '')) return a.replaceChild(n, o);
+    if (o.nodeType !== 1) { if (o.nodeValue !== n.nodeValue) o.nodeValue = n.nodeValue; return; }
+    for (const { name } of [...o.attributes]) if (!n.hasAttribute(name)) o.removeAttribute(name);
+    for (const { name, value } of [...n.attributes]) if (o.getAttribute(name) !== value) o.setAttribute(name, value);
+    patch(o, n);
+  });
+  while (a.childNodes.length > want.length) a.lastChild.remove();
+}
+const morph = (el, html) => { const t = document.createElement('template'); t.innerHTML = html; patch(el, t.content); };
 
 // alignement de n pions à partir de la case i
 function aligned(b, w, i, n) {
@@ -2707,17 +2726,6 @@ const canPlay = (b, r) => [...b].some((_, i) => flips(b, i, r).length);
 const count = (b, r) => [...b].filter(c => c === String(r)).length;
 
 const boxSides = i => { const x = i % 3, y = i / 3 | 0; return ['h' + (y * 3 + x), 'h' + ((y + 1) * 3 + x), 'v' + (y * 4 + x), 'v' + (y * 4 + x + 1)]; };
-
-function fleet() {
-  const taken = new Set(), ships = [];
-  for (const len of [3, 2, 2]) for (;;) {
-    const flat = rnd(2), x = rnd(flat ? 7 - len : 6), y = rnd(flat ? 6 : 7 - len);
-    const cells = Array.from({ length: len }, (_, k) => (y + (flat ? 0 : k)) * 6 + x + (flat ? k : 0));
-    if (cells.some(c => taken.has(c))) continue;
-    cells.forEach(c => taken.add(c)); ships.push(cells); break;
-  }
-  return ships.flat();
-}
 
 const DARES = {
   'Vérité': ['Quel est ton souvenir préféré de nous deux ?', 'Qu’est-ce qui t’a fait craquer au début ?', 'Quelle petite habitude à moi adores-tu ?', 'À quoi penses-tu quand je te manque ?', 'Quel voyage rêves-tu de faire avec moi ?', 'Quelle est ta plus grande fierté à mon sujet ?', 'Qu’aimerais-tu qu’on fasse plus souvent ?', 'Quel a été notre fou rire le plus fort ?'],
@@ -2790,77 +2798,47 @@ const TURNS = {
   },
   ship: {
     name: 'Bataille navale', emo: 'ship', help: 'Trois bateaux cachés chacun (3, 2 et 2 cases). Coule les siens.',
-    init: () => ({ ships: { 1: fleet(), 2: fleet() }, shots: { 1: [], 2: [] } }),
-    view(s, my) {
-      const mine = s.shots[meR()], theirs = s.shots[him()], target = s.ships[him()];
-      return say('Ses eaux : touche une case pour tirer') + board(6, Array.from({ length: 36 }, (_, i) => { const shot = mine.includes(i), hit = shot && target.includes(i); return cell(i, `Tir ${i + 1}`, hit ? icon('flame') : shot ? '•' : '', 'sea', !my || shot); }).join(''))
-        + say('Tes bateaux') + `<div class="board mini" style="--n:6">${Array.from({ length: 36 }, (_, i) => `<i class="${s.ships[meR()].includes(i) ? 'boat' : ''}">${theirs.includes(i) ? (s.ships[meR()].includes(i) ? icon('flame') : '•') : ''}</i>`).join('')}</div>`;
+    view(s, my, secret) {
+      const mine = s.shots[meR()], theirs = s.shots[him()], hits = s.hits[meR()], ships = secret?.ships || [];
+      return say('Ses eaux : touche une case pour tirer') + board(6, Array.from({ length: 36 }, (_, i) => { const shot = mine.includes(i), hit = hits.includes(i); return cell(i, `Tir ${i + 1}`, hit ? icon('flame') : shot ? '•' : '', 'sea', !my || shot); }).join(''))
+        + say('Tes bateaux') + `<div class="board mini" style="--n:6">${Array.from({ length: 36 }, (_, i) => `<i class="${ships.includes(i) ? 'boat' : ''}">${theirs.includes(i) ? (ships.includes(i) ? icon('flame') : '•') : ''}</i>`).join('')}</div>`;
     },
-    play(s, v) {
-      const i = +v; if (s.shots[meR()].includes(i)) return null;
-      s.shots[meR()].push(i);
-      if (s.ships[him()].every(c => s.shots[meR()].includes(c))) s.win = meR();
-      s.turn = him(); return s;
-    },
+    act: v => ['guess', { i: +v }],
   },
   pendu: {
     name: 'Pendu', emo: 'type', help: 'Choisis un mot, l’autre le devine lettre par lettre.', secret: true,
-    init: () => ({ w: '', l: '' }),
-    view(s, my) {
-      if (!s.w) return my ? entry('Ton mot secret (3 à 14 lettres)', 14, 'Faire deviner') : '';
-      const errors = [...s.l].filter(c => !s.w.includes(c)).length, guesser = s.by !== meR();
-      return `<div class="word">${[...s.w].map(c => s.l.includes(c) || !guesser || s.win !== undefined ? c : '_').join(' ')}</div>${say(`<span class="lives">${[...Array(7)].map((_, i) => `<span class="${i < 7 - errors ? 'solid' : ''}">${icon('heart')}</span>`).join('')}</span>`)}`
-        + (guesser ? board(7, [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(c => cell(c, c, c, s.l.includes(c) ? (s.w.includes(c) ? 'good' : 'bad') : '', !my || s.l.includes(c))).join(''), 'keys') : '');
+    view(s, my, secret) {
+      if (!s.by) return my ? entry('Ton mot secret (3 à 14 lettres)', 14, 'Faire deviner') : '';
+      const guesser = s.by !== meR(), word = s.w || (!guesser && secret?.w) || s.mask;
+      return `<div class="word">${[...word].join(' ')}</div>${say(`<span class="lives">${[...Array(7)].map((_, i) => `<span class="${i < 7 - s.miss ? 'solid' : ''}">${icon('heart')}</span>`).join('')}</span>`)}`
+        + (guesser ? board(7, [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(c => cell(c, c, c, s.l.includes(c) ? (s.mask.includes(c) ? 'good' : 'bad') : '', !my || s.l.includes(c))).join(''), 'keys') : '');
     },
-    play(s, v) {
-      if (!s.w) { const w = norm(typed()); if (w.length < 3) return toast('Au moins 3 lettres'), null; s.w = w; s.by = meR(); s.turn = him(); return s; }
-      if (v.length !== 1 || s.l.includes(v)) return null;
-      s.l += v;
-      if ([...s.w].every(c => s.l.includes(c))) s.win = meR(); else if ([...s.l].filter(c => !s.w.includes(c)).length >= 7) s.win = s.by;
-      return s;
-    },
+    act(v, s) { if (!s.by) { const w = norm(typed()); if (w.length < 3) return toast('Au moins 3 lettres'), null; return ['set', { w }]; } return v.length === 1 ? ['guess', { c: v }] : null; },
   },
   mot: {
     name: 'Mot mystère', emo: 'spell-check', help: 'Un mot de 5 lettres, six essais. Vert : bien placée. Jaune : ailleurs.', secret: true,
-    init: () => ({ w: '', t: [] }),
-    view(s, my) {
-      if (!s.w) return my ? entry('Ton mot secret de 5 lettres', 5, 'Faire deviner') : '';
-      const marks = g => { const left = [...s.w], m = [...g].map((c, i) => c === s.w[i] ? (left[i] = '', 'good') : 'bad'); m.forEach((k, i) => { const j = left.indexOf(g[i]); if (k !== 'good' && j >= 0) { m[i] = 'near'; left[j] = ''; } }); return m; };
-      return s.t.map(g => { const m = marks(g); return `<div class="letters">${[...g].map((c, i) => `<i class="${m[i]}">${c}</i>`).join('')}</div>`; }).join('')
-        + say(`${s.t.length} essai${s.t.length > 1 ? 's' : ''} sur 6`) + (s.by === meR() ? say('Ton mot : ' + s.w) : my ? entry('5 lettres', 5, 'Essayer') : '');
+    view(s, my, secret) {
+      if (!s.by) return my ? entry('Ton mot secret de 5 lettres', 5, 'Faire deviner') : '';
+      return s.t.map(t => `<div class="letters">${[...t.g].map((c, i) => `<i class="${t.m[i]}">${c}</i>`).join('')}</div>`).join('')
+        + say(`${s.t.length} essai${s.t.length > 1 ? 's' : ''} sur 6`) + (s.by === meR() ? say('Ton mot : ' + esc(secret?.w || s.w)) : s.w ? say('Le mot : ' + esc(s.w)) : my ? entry('5 lettres', 5, 'Essayer') : '');
     },
-    play(s) {
-      const w = norm(typed()); if (w.length !== 5) return toast('Il faut 5 lettres'), null;
-      if (!s.w) { s.w = w; s.by = meR(); s.turn = him(); return s; }
-      s.t.push(w);
-      if (w === s.w) s.win = meR(); else if (s.t.length >= 6) s.win = s.by;
-      return s;
-    },
+    act(v, s) { const w = norm(typed()); if (w.length !== 5) return toast('Il faut 5 lettres'), null; return [s.by ? 'guess' : 'set', { w }]; },
   },
   nombre: {
     name: 'Le juste nombre', emo: 'hash', help: 'Choisis un nombre de 1 à 100, l’autre le trouve.', secret: true,
-    init: () => ({ n: 0, t: [] }),
-    view: (s, my) => !s.n ? (my ? entry('Ton nombre (1 à 100)', 3, 'Faire deviner') : '')
-      : s.t.map(g => say(`<b>${g}</b> : ${g === s.n ? 'trouvé !' : g < s.n ? 'plus grand' : 'plus petit'}`)).join('') + say(`${s.t.length} essai${s.t.length > 1 ? 's' : ''} sur 7`) + (s.by === meR() ? say('Ton nombre : ' + s.n) : my ? entry('Ton essai', 3, 'Essayer') : ''),
-    play(s) {
-      const n = +typed(); if (!Number.isInteger(n) || n < 1 || n > 100) return toast('Un nombre de 1 à 100'), null;
-      if (!s.n) { s.n = n; s.by = meR(); s.turn = him(); return s; }
-      s.t.push(n);
-      if (n === s.n) s.win = meR(); else if (s.t.length >= 7) s.win = s.by;
-      return s;
-    },
+    view: (s, my, secret) => !s.by ? (my ? entry('Ton nombre (1 à 100)', 3, 'Faire deviner') : '')
+      : s.t.map(t => say(`<b>${+t.g}</b> : ${t.d === 'ok' ? 'trouvé !' : t.d === 'plus' ? 'plus grand' : 'plus petit'}`)).join('') + say(`${s.t.length} essai${s.t.length > 1 ? 's' : ''} sur 7`)
+        + (s.by === meR() ? say('Ton nombre : ' + +(secret?.n || s.secret)) : s.secret ? say('Le nombre : ' + +s.secret) : my ? entry('Ton essai', 3, 'Essayer') : ''),
+    act(v, s) { const n = +typed(); if (!Number.isInteger(n) || n < 1 || n > 100) return toast('Un nombre de 1 à 100'), null; return [s.by ? 'guess' : 'set', { n }]; },
   },
   rebus: {
     name: 'Rébus emoji', emo: 'clapperboard', help: 'Fais deviner un film, un lieu ou un souvenir avec des emojis.', secret: true,
-    init: () => ({ q: '', a: '', t: [] }),
-    view: (s, my) => !s.q ? (my ? `<input type="text" id="gq2" maxlength="40" placeholder="Tes emojis" style="margin-bottom:8px">${entry('La réponse', 30, 'Faire deviner')}` : '')
-      : `<div class="word">${esc(s.q)}</div>` + s.t.map(g => say('× ' + esc(g))).join('') + (s.win !== undefined || s.by === meR() ? say('Réponse : ' + esc(s.a)) : my ? say(`${3 - s.t.length} essai${s.t.length < 2 ? 's' : ''}`) + entry('Ta réponse', 30, 'Proposer') : ''),
-    play(s) {
+    view: (s, my, secret) => !s.by ? (my ? `<input type="text" id="gq2" maxlength="40" placeholder="Tes emojis" style="margin-bottom:8px">${entry('La réponse', 30, 'Faire deviner')}` : '')
+      : `<div class="word">${esc(s.q)}</div>` + s.t.map(g => say('× ' + esc(g))).join('') + (s.a || s.by === meR() ? say('Réponse : ' + esc(s.a || secret?.a)) : my ? say(`${3 - s.t.length} essai${s.t.length < 2 ? 's' : ''}`) + entry('Ta réponse', 30, 'Proposer') : ''),
+    act(v, s) {
       const a = typed();
-      if (!s.q) { const q = ($('#gq2')?.value || '').trim(); if (!q || !norm(a)) return toast('Des emojis et une réponse'), null; Object.assign(s, { q, a, by: meR(), turn: him() }); return s; }
-      if (!norm(a)) return null;
-      if (norm(a) === norm(s.a)) s.win = meR(); else { s.t.push(a.slice(0, 30)); if (s.t.length >= 3) s.win = s.by; }
-      return s;
+      if (!s.by) { const q = ($('#gq2')?.value || '').trim(); if (!q || !norm(a)) return toast('Des emojis et une réponse'), null; return ['set', { q, a }]; }
+      return norm(a) ? ['guess', { a }] : null;
     },
   },
   dare: {
@@ -2876,56 +2854,40 @@ const TURNS = {
 const PREFER = [['Mer', 'Montagne'], ['Soirée canapé', 'Sortie en ville'], ['Petit-déj au lit', 'Dîner aux chandelles'], ['Voyager loin', 'Partir souvent'], ['Câlin', 'Bisou'], ['Film', 'Série'], ['Sucré', 'Salé'], ['Été', 'Hiver'], ['Chat', 'Chien'], ['Appartement en ville', 'Maison à la campagne'], ['Lève-tôt', 'Couche-tard'], ['Cuisiner', 'Commander'], ['Surprise', 'Projet préparé'], ['Concert', 'Cinéma'], ['Road trip', 'Hôtel tout compris']];
 const WHO = ['est le plus en retard ?', 'ronfle le plus fort ?', 'cuisine le mieux ?', 'a dit « je t’aime » en premier ?', 'perd le plus ses affaires ?', 'est le plus jaloux ?', 'rit le plus fort ?', 'dort le plus ?', 'dépense le plus ?', 'a toujours raison ?', 'est le plus câlin ?', 'boude le plus longtemps ?', 'ferait le meilleur parent ?', 'choisit toujours le film ?'];
 const TELE = [['une couleur', ['Bleu', 'Vert', 'Rouge', 'Jaune']], ['un repas', ['Pizza', 'Sushis', 'Raclette', 'Burger']], ['une saison', ['Printemps', 'Été', 'Automne', 'Hiver']], ['une destination', ['Italie', 'Japon', 'Canada', 'Grèce']], ['un animal', ['Chat', 'Chien', 'Panda', 'Loutre']], ['un chiffre', ['1', '3', '7', '9']], ['une soirée', ['Jeux', 'Film', 'Resto', 'Balade']], ['un dessert', ['Glace', 'Crêpe', 'Tiramisu', 'Cookie']]];
-const PFC = { '✊': '✌️', '✋': '✊', '✌️': '✋' };
 const DUOS = {
-  pfc: { name: 'Pierre feuille ciseaux', emo: 'hand', help: 'Choisissez chacun de votre côté.', q: () => 'Ton coup', opts: () => Object.keys(PFC), label: v => ({ '✊': 'Pierre', '✋': 'Feuille', '✌️': 'Ciseaux' })[v] || esc(v), won: (a, b) => PFC[a] === b, score: true },
-  dice: { name: 'Duel de dés', label: v => esc(v).replace(/^(.)(.) /u, (m, a, b) => `${'⚀⚁⚂⚃⚄⚅'.indexOf(a) + 1} + ${'⚀⚁⚂⚃⚄⚅'.indexOf(b) + 1} = `), emo: 'target', help: 'Lancez chacun deux dés, le plus gros total gagne.', q: () => 'À vos dés', opts: () => ['Lancer'], pick: () => { const a = 1 + rnd(6), b = 1 + rnd(6); return `${'⚀⚁⚂⚃⚄⚅'[a - 1]}${'⚀⚁⚂⚃⚄⚅'[b - 1]} ${a + b}`; }, won: (a, b) => +a.split(' ')[1] > +b.split(' ')[1], score: true },
+  pfc: { name: 'Pierre feuille ciseaux', emo: 'hand', help: 'Choisissez chacun de votre côté.', q: () => 'Ton coup', opts: () => ['✊', '✋', '✌️'], label: v => ({ '✊': 'Pierre', '✋': 'Feuille', '✌️': 'Ciseaux' })[v] || esc(v), score: true },
+  dice: { name: 'Duel de dés', label: v => `${+v[0]} + ${+v[1]} = ${+v[0] + +v[1]}`, emo: 'target', help: 'Lancez chacun deux dés, le plus gros total gagne.', q: () => 'À vos dés', opts: () => ['Lancer'], score: true },
   prefer: { name: 'Tu préfères ?', emo: 'circle-help', help: 'Même choix, même longueur d’onde.', q: () => 'Tu préfères…', opts: i => PREFER[i % PREFER.length], match: true },
-  who: { name: 'Qui de nous deux ?', emo: 'eye', help: 'Votez : qui de vous deux ?', q: i => 'Qui ' + WHO[i % WHO.length], opts: () => ['1', '2'], label: v => +v === meR() ? 'Moi' : other(), match: true },
+  who: { name: 'Qui de nous deux ?', emo: 'eye', help: 'Votez : qui de vous deux ?', q: i => 'Qui ' + WHO[i % WHO.length], opts: () => ['1', '2'], label: v => +v === meR() ? myName() : other(), match: true },
   tele: { name: 'Télépathie', emo: 'wand-sparkles', help: 'Choisissez la même chose sans vous concerter.', q: i => 'Pensez à ' + TELE[i % TELE.length][0], opts: i => TELE[i % TELE.length][1], match: true },
 };
 
-function duoView(g, mine, theirs) {
-  const m = mine || { i: 0, w: 0 }, t = theirs || { i: 0, w: 0 }, k = Math.min(m.i, t.i), can = m.i <= t.i, next = m.i < t.i ? t.i : m.i + 1;
-  const at = s => s.i === k ? s.v : s.p, lab = v => g.label ? g.label(v) : esc(v);
+function duoView(g, s, secret, score) {
+  const lab = v => g.label ? g.label(v) : esc(v), done = s.done.includes(meR());
   let h = '';
-  if (k > 0) {
-    const a = at(m), b = at(t);
-    if (a !== undefined && a !== null && b !== undefined && b !== null) {
-      const res = g.match ? (a === b ? 'Même réponse !' : 'Pas d’accord cette fois') : g.won(a, b) ? 'Tu gagnes !' : g.won(b, a) ? `${other()} gagne` : 'Égalité';
-      h += `<div class="card gift"><div class="sub">Manche précédente</div><p>Toi : <b>${lab(a)}</b><br>${other()} : <b>${lab(b)}</b></p><p>${res}</p>${g.score ? `<div class="sub">Victoires : toi ${m.w + (m.i === k && g.won(a, b) ? 1 : 0)} · ${other()} ${t.w + (t.i === k && g.won(b, a) ? 1 : 0)}</div>` : ''}</div>`;
-    }
+  if (s.last) {
+    const a = s.last[meR()], b = s.last[him()];
+    const res = g.match ? (a === b ? 'Même réponse !' : 'Pas d’accord cette fois') : s.last.r === meR() ? 'Tu gagnes !' : s.last.r ? `${other()} gagne` : 'Égalité';
+    h += `<div class="card gift"><div class="sub">Manche précédente</div><p>Toi : <b>${lab(a)}</b><br>${other()} : <b>${lab(b)}</b></p><p>${res}</p>${g.score ? `<div class="sub">Victoires : toi ${score?.[meR()] || 0} · ${other()} ${score?.[him()] || 0}</div>` : ''}</div>`;
   }
-  h += can ? `<div class="card"><h2>${g.q(next - 1)}</h2><div class="grid">${g.opts(next - 1).map(o => cell(o, o, lab(o), 'choice')).join('')}</div></div>` : say(`Ton choix est fait (${lab(m.v)}). On attend ${other()}.`);
-  return h;
-}
-function duoPlay(g, mine, theirs, v) {
-  const m = mine || { i: 0, w: 0 }, t = theirs || { i: 0, w: 0 };
-  if (m.i > t.i) return null;
-  const next = m.i < t.i ? t.i : m.i + 1;
-  // la manche terminée compte maintenant dans le score
-  const done = m.i > 0 && m.i === Math.min(m.i, t.i), his = t.i === m.i ? t.v : t.p;
-  const w = m.w + (done && g.score && his != null && g.won(m.v, his) ? 1 : 0);
-  return { i: next, v: g.pick ? g.pick() : v, p: m.i === next - 1 && m.i > 0 ? m.v : null, w };
+  return h + (done ? say(`Ton choix est fait${secret ? ` (${lab(secret.v)})` : ''}. On attend ${other()}.`)
+    : `<div class="card"><h2>${g.q(s.k)}</h2><div class="grid">${g.opts(s.k).map(o => cell(o, o, lab(o), 'choice')).join('')}</div></div>`);
 }
 
 // ---------- Écrans ----------
 const ttt = { name: 'Morpion', emo: 'x', help: 'Aligne trois symboles.',
   init: () => ({ b: '.........' }),
   view: (s, my) => board(3, [...s.b].map((c, i) => cell(i, `Case ${i + 1}`, c === '.' ? '' : c, '', !my || c !== '.')).join('')),
-  play(s, v) { if (s.b[v] !== '.') return null; s.b = s.b.slice(0, +v) + (meR() === 1 ? 'X' : 'O') + s.b.slice(+v + 1); s.turn = him(); return s; },
+  play(s, v) { if (s.b[v] !== '.') return null; s.b = s.b.slice(0, +v) + (meR() === 1 ? 'X' : 'O') + s.b.slice(+v + 1); s.win = winner(s.b.replace(/X/g, '1').replace(/O/g, '2'), 3, 3); s.turn = him(); return s; },
 };
 const ALL_TURNS = Object.assign({ ttt }, TURNS);
-const keyOf = id => id === 'ttt' ? 'ttt' : 'g_' + id;
-// le morpion peut aussi se jouer depuis « Nous » : le gagnant se lit sur la grille
-const tttWin = b => { const x = winner(b.replace(/X/g, '1').replace(/O/g, '2'), 3, 3); return x === null ? undefined : x; };
-const outcome = (id, s) => id === 'ttt' ? tttWin(s.b) : s.win === null ? undefined : s.win;
+const outcome = s => s.win ?? undefined;
 let current = 'p4';
 
 SCREENS.games = app => {
   if (!S) return SCREENS.home(app);
   const row = (id, g, status) => `<button class="tile game" data-game="${id}"><b>${icon(g.emo)}</b><span>${g.name}</span><small data-st="${id}">${status || ''}</small></button>`;
-  app.innerHTML = head('Mini-jeux', 'À deux, effacés après 24 h', true)
+  app.innerHTML = head('Mini-jeux', 'Les parties s’effacent après 24 h, les scores restent', true)
     + `<div class="card"><h2>Chacun son tour</h2><div class="grid">${Object.entries(ALL_TURNS).map(([k, g]) => row(k, g)).join('')}</div></div>`
     + `<div class="card"><h2>En même temps</h2><div class="grid">${Object.entries(DUOS).map(([k, g]) => row(k, g)).join('')}</div></div>`;
   app.onclick = e => { const b = e.target.closest('button'); if (!b) return; if ('back' in b.dataset) return go('us'); if (b.dataset.game) { current = b.dataset.game; go('game'); } };
@@ -2933,9 +2895,9 @@ SCREENS.games = app => {
     if (page !== 'games') return;
     const get = k => list.find(x => x.key === k)?.data;
     for (const el of document.querySelectorAll('[data-st]')) {
-      const id = el.dataset.st;
-      if (DUOS[id]) { const m = get(`g_${id}_${meR()}`), t = get(`g_${id}_${him()}`); if (m || t) el.textContent = (m?.i || 0) < (t?.i || 0) ? 'À toi' : (m?.i || 0) > (t?.i || 0) ? 'En attente' : 'Nouvelle manche'; continue; }
-      const s = get(keyOf(id)); if (s) el.textContent = outcome(id, s) !== undefined ? 'Terminé' : s.turn === meR() ? 'À toi' : 'Son tour';
+      const id = el.dataset.st, s = get('j_' + id); if (!s) continue;
+      el.textContent = s.ask === him() ? 'À toi' : DUOS[id] ? (s.done.includes(meR()) ? 'En attente' : s.done.length ? 'À toi' : 'Nouvelle manche')
+        : outcome(s) !== undefined ? 'Terminé' : s.turn === meR() ? 'À toi' : 'Son tour';
     }
   }).catch(x => toast(x.message));
 };
@@ -2945,45 +2907,43 @@ SCREENS.game = app => {
   const id = current, duo = DUOS[id], g = duo || ALL_TURNS[id];
   if (app.dataset.game !== id || !$('#play', app)) { app.innerHTML = head(g.name, g.help, true) + '<div id="play"></div>'; app.dataset.game = id; }
   let shown = null, busy = false;
-  const read = async () => { const list = await me('pb_get', { p_kind: 'game' }); const get = k => list.find(x => x.key === k)?.data; return duo ? [get(`g_${id}_${meR()}`), get(`g_${id}_${him()}`)] : [get(keyOf(id))]; };
-  const put = (key, data) => me('pb_put', { p_kind: 'game', p_key: key, p_data: data, p_ttl: 86400 });
-  const fresh = () => Object.assign(g.init(), { turn: meR() });
-  const draw = data => {
-    if (page !== 'game' || current !== id || !$('#play')) return;
-    // un réaffichage ne doit pas effacer ce qui est en train d'être écrit
-    const kept = [...document.querySelectorAll('#play input')].filter(x => x.value).map(x => [x.id, x.value]), focus = document.activeElement.id;
-    const restore = () => { for (const [k, v] of kept) { const x = document.getElementById(k); if (x) x.value = v; } if (kept.length && focus) document.getElementById(focus)?.focus(); };
-    if (duo) { $('#play').innerHTML = duoView(g, data[0], data[1]) + (data[0] || data[1] ? '<button class="wide ghost" data-x="reset">Remettre à zéro</button>' : ''); return; }
-    const same = JSON.stringify(data[0] || null) === JSON.stringify(shown);
-    const s = shown = data[0] || fresh(), win = outcome(id, s), over = win !== undefined, my = !over && s.turn === meR();
-    const text = over ? (win === 0 ? 'Égalité' : win === meR() ? 'Tu as gagné !' : `${other()} a gagné`) : my ? 'À toi de jouer' : 'Au tour ' + (S.partner ? 'de ' + other() : 'de l’autre');
-    const sc = s.sc || [0, 0];
-    $('#play').innerHTML = `<p class="turn ${my ? 'me' : ''}">${text}</p>${g.view(s, my)}${sc[0] + sc[1] ? say(`Score : toi ${sc[meR() - 1]} · ${other()} ${sc[him() - 1]}`) : ''}${over ? '<button class="primary wide" data-x="new">Rejouer</button>' : data[0] ? '<button class="wide ghost" data-x="new">Recommencer</button>' : ''}`;
-    if (same || !data[0]) restore();
+  const call = (act, val, n) => me('pb_game', { p_id: id, p_act: act, p_val: val ?? null, p_n: n ?? null });
+  const init = () => g.init ? g.init() : null;
+  // la partie est créée dès qu'on l'ouvre : un seul des deux voit « À toi »
+  const read = async () => { const r = await call('get'); return r.state ? r : call('open', init()); };
+  const draw = r => {
+    if (page !== 'game' || current !== id || !$('#play') || !r.state) return;
+    const s = shown = r.state, sc = r.score || {}, win = outcome(s), over = !duo && win !== undefined, my = !over && s.turn === meR() && s.ask === undefined;
+    const ask = s.ask === him() ? `<div class="card"><h2>${other()} veut recommencer</h2><div class="row"><button data-x="no">Continuer la partie</button><button class="primary" data-x="yes">D’accord</button></div></div>`
+      : s.ask === meR() ? `<div class="card"><p class="sub center">On attend l’accord de ${other()} pour recommencer.</p><button class="wide ghost" data-x="no">Annuler la demande</button></div>` : '';
+    const restart = s.ask === undefined && (duo ? s.k > 0 || s.done.length : s.n > 0) ? `<button class="wide ghost" data-x="ask">Recommencer</button>` : '';
+    const score = !duo && (sc[1] || sc[2]) ? say(`Score : toi ${sc[meR()] || 0} · ${other()} ${sc[him()] || 0}`) : '';
+    if (duo) return morph($('#play'), ask + duoView(g, s, r.secret, sc) + restart);
+    const text = over ? (win === 0 ? 'Égalité' : win === meR() ? 'Tu as gagné !' : `${other()} a gagné`) : s.turn === meR() ? 'À toi de jouer' : 'Au tour ' + (S.partner ? 'de ' + other() : 'de l’autre');
+    morph($('#play'), `${ask}<p class="turn ${my ? 'me' : ''}">${text}</p>${g.view(s, my, r.secret)}${score}${over ? '<button class="primary wide" data-x="new">Rejouer</button>' : restart}`);
   };
   read().then(draw).catch(x => toast(x.message));
   app.onclick = async e => {
     const b = e.target.closest('button'); if (!b || busy) return;
     const d = b.dataset;
     if ('back' in d) return go('games');
-    if (d.x === undefined && d.g === undefined) return;
+    if ((d.x === undefined && d.g === undefined) || !shown) return;
     busy = true;
     try {
-      const now = await read();
-      if (duo) {
-        if (d.x === 'reset') { await put(`g_${id}_1`, null); await put(`g_${id}_2`, null); }
-        else { const next = duoPlay(g, now[0], now[1], d.g); if (next) { buzz(15); await put(`g_${id}_${meR()}`, next); } }
-      } else if (d.x === 'new') {
-        const old = now[0], win = old && outcome(id, old), sc = [...(old?.sc || [0, 0])];
-        if (win) sc[win - 1]++;
-        await put(keyOf(id), Object.assign(fresh(), { sc }));
-      } else {
-        const s = now[0] || fresh();
-        // l'autre a joué entre-temps : on réaffiche au lieu d'écraser
-        if (now[0] && JSON.stringify(now[0]) !== JSON.stringify(shown)) { draw(now); toast('La partie a avancé'); }
-        else if (s.turn === meR() && outcome(id, s) === undefined) { const next = g.play(JSON.parse(JSON.stringify(s)), d.g); if (next) { buzz(15); await put(keyOf(id), next); document.activeElement.blur(); } }
+      let r = null;
+      if (d.x === 'ask') r = await call('reset_ask');
+      else if (d.x === 'no') r = await call('reset_no');
+      else if (d.x === 'yes') r = await call('reset_yes', init());
+      else if (d.x === 'new') r = await call('rematch', init());
+      else if (duo) { buzz(15); r = await call('choose', { v: d.g, k: shown.k }); }
+      else {
+        const s = JSON.parse(JSON.stringify(shown));
+        if (s.turn === meR() && outcome(s) === undefined) {
+          const move = g.act ? g.act(d.g, s) : (x => x && ['move', x])(g.play(s, d.g));
+          if (move) { buzz(15); r = await call(move[0], move[1], shown.n); document.activeElement.blur(); }
+        }
       }
-      draw(await read());
+      if (r) { if (r.stale) toast('La partie a avancé'); draw(r.state ? r : await read()); }
     } catch (x) { toast(x.message); }
     busy = false;
   };
